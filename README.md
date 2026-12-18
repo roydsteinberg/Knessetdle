@@ -1,75 +1,90 @@
-# Knessetdle
+# Knessetdle · כנסתדל
 
-A daily guessing game about the members of Israel's 26th Knesset and the ministers of the 38th government, in the style of Wordle and Pokédle. Each guess shows gender, origin, religion, position, party, age and the year the person first entered the Knesset (or the government).
+A daily guessing game about the members of Israel's Knesset and government, in the spirit of Wordle and [Pokédle](https://pokedle.net/). Guess today's MK or minister: every guess reveals how close you are on seven traits.
 
-## Files
+**Play:** https://roydsteinberg.github.io/Knessetdle/
 
-| File | What it is |
+The game runs in Hebrew and English with no sign-up and no server: it's a single HTML page.
+
+## How to play
+
+Type a name and pick someone from the list. Each guess adds a row of tiles:
+
+| Column | What it compares |
 |---|---|
-| `index.html` | The game. Open it by double-clicking, or host it. |
-| `data.js` | The data the game loads. Generated: don't edit by hand. |
-| `people.json` | The same data, one person per line. Edit this one, then run `python scripts/sync_data_js.py`. |
-| `photos/` | Photos, named after each person's number (`1092.jpg`). |
-| `scripts/check_knesset.py` | Compares the data with the Knesset website and applies the differences. |
-| `scripts/sync_data_js.py` | Rebuilds `data.js` from `people.json`. |
-| `scripts/download_photos.py` | Downloads each person's portrait from the Knesset website into `photos/` and links it in the data. |
-| `scripts/build_initial_data.py` | How the first version of the data was built (kept for reference). |
-| `.github/workflows/knesset-check.yml` | Runs the Knesset check every day and opens a pull request. In the first copy it sits in `move-to-github-workflows/`: see step 2 below. |
+| Gender | Male / female |
+| Origin | Jewish / Arab / Druze |
+| Religion | Secular / Religious / Haredi (Jews), Muslim / Christian (Arabs), Druze |
+| Position | MK, minister who is not an MK, or both |
+| Party | Knesset faction |
+| Age | Age today |
+| Since | Year first entered the Knesset (or the government, for ministers who were never MKs) |
 
-## Game modes
+- **Green**: exact match.
+- **Orange**: partial match. For Position, *MK + minister* against *MK only* or *minister only*.
+- **Red**: no match. For Age and Since, the arrow behind the number shows whether the answer is higher or lower.
 
-- **Daily**: everyone gets the same person each day (it changes at midnight Israel time). Wins count in your statistics.
-- **Random**: practice with a random person, as many rounds as you like. *New person* skips to another one and shows who it was. Random rounds don't count in your statistics.
+Guesses are unlimited. There are two modes:
 
-## Photos from the Knesset website
+- **Daily**: everyone gets the same person. It changes at midnight Israel time. Wins count toward your statistics: streaks, win rate and guess distribution.
+- **Random**: practice rounds with a random person. These don't count toward your statistics.
 
-From this folder, run:
+Progress and statistics are stored only in your browser.
+
+## The data
+
+The game covers the 120 members of the **26th Knesset** and the ministers of the **38th government**. The data comes from the [Knesset website](https://main.knesset.gov.il/mk/apps/mklobby/main/current-knesset-mks/all-current-mks) and the Knesset's open data. Rules for the columns that need a judgement call:
+
+- **Religion**: Shas and UTJ members are *Haredi*. Other Jewish members are *Religious* if they wear a kippah (for women: if publicly observant), otherwise *Secular*. Druze members are *Druze* in both origin and religion.
+- **Position**: deputy ministers count as MKs.
+- **Party**: ministers who left the Knesset under the Norwegian Law keep the faction whose seat they gave up.
+
+Found a mistake? Please open an issue, or a pull request that changes `people.json`.
+
+## Running it yourself
+
+```
+git clone https://github.com/roydsteinberg/Knessetdle.git
+```
+
+Open `index.html` in a browser. Nothing needs to be installed or built.
+
+**Photos** aren't included in this repository. Official portraits belong to the State of Israel or to third parties under the Knesset website's terms of use. To show them in your own copy, run:
 
 ```
 python scripts/download_photos.py
 ```
 
-It saves each portrait as `photos/<number>.jpg` and links it in `people.json` and `data.js`. It skips people who already have a photo, including ones you added yourself (`--force` replaces them), and `--only 90,214` limits it to some people. If Pillow is installed (`pip install pillow`), photos are shrunk to 480 px so the game loads faster. Run it again after a Knesset update to fetch photos for new people.
+This downloads each portrait into `photos/` and links it in the data. Without photos, the game shows each person's initials.
 
-## Playing and managing on your computer
+## Keeping the data up to date
 
-Double-click `index.html`. When it is opened from your computer, the **Manage** button appears:
+When `index.html` is opened from your own computer (or with `#manage` at the end of the address), a **Manage** button appears:
 
-- **Updates → Check the Knesset website** reads the current list of MKs and ministers from the Knesset and lists the differences (who joined or left, faction changes, appointments). Approve or reject each one.
-- **People** lets you fix any field, add or remove someone, and add a photo. Entries marked *to check* need a look: mostly religion for newer MKs, and the details of new people.
-- **Save** (top of the panel): click *Connect the game folder*, choose this folder, then *Save files*. That writes `data.js` and `people.json`, and photos go straight into `photos/`. In a browser without folder access (Firefox, Safari), *Download files* saves them to Downloads instead: move them here, replacing the old ones.
+- **Updates → Check the Knesset website**: reads the current list of MKs and ministers from the Knesset and lists every difference (who joined or left, faction changes, appointments). Approve or reject each one.
+- **People**: edit anyone's details, add or remove people, and add photos. Entries the data marks as *to check* are listed first.
+- **Save**: in Chrome or Edge, *Connect the game folder*, then *Save files*, writes `data.js`, `people.json` and photos straight into the folder. Other browsers download the files instead.
 
-Until you save, changes only show in your own browser.
+From the command line:
 
-## Hosting it publicly on GitHub Pages (free)
+| Command | What it does |
+|---|---|
+| `python scripts/check_knesset.py` | Compares the data with the Knesset website and applies the differences. New people are marked *check* for the details it can't know. |
+| `python scripts/sync_data_js.py` | Rebuilds `data.js` after you edit `people.json` by hand. |
+| `python scripts/download_photos.py` | Downloads portraits (`--force` to replace, `--only 90,214` for some people). |
 
-1. Create a GitHub account and a new **public** repository (for example `knessetdle`).
-2. Move `move-to-github-workflows/knesset-check.yml` to `.github/workflows/knesset-check.yml` (create both folders; on Windows the first is named `.github`, with the dot). Then upload everything in this folder, including `.github` and `.nojekyll`. With GitHub Desktop or `git`:
-   ```
-   git init && git add . && git commit -m "Knessetdle"
-   git branch -M main
-   git remote add origin https://github.com/<you>/knessetdle.git
-   git push -u origin main
-   ```
-3. In the repository: **Settings → Pages → Build and deployment → Deploy from a branch → main / (root)**. After a minute the game is at `https://<you>.github.io/knessetdle/`.
-4. Let the daily check open pull requests: **Settings → Actions → General → Workflow permissions →** tick **Allow GitHub Actions to create and approve pull requests**.
-5. Try it once by hand: **Actions → Check the Knesset for changes → Run workflow**.
+`check_knesset.py` can also run on a schedule, for example as a daily GitHub Actions job that opens a pull request with the changes. Merging the pull request then approves them.
 
-On the public site the Manage button is hidden. To manage the data, open the site with `#manage` at the end of the address, or open `index.html` from your own copy of the repository. Then save into that copy and push.
+## Files
 
-### How updates get approved
+| Path | Contents |
+|---|---|
+| `index.html` | The whole game |
+| `people.json` | The data, one person per line: edit this |
+| `data.js` | The same data for the game to load (generated, don't edit) |
+| `photos/` | Portraits, named after each person's number (not in the repository) |
+| `scripts/` | The data scripts above, plus `build_initial_data.py`, which built the first version of the data |
 
-Every morning the job reads the Knesset website. If anything changed, it opens a pull request named **Knesset data update** that lists each change. Merging the pull request is your approval: the site updates a minute later. Closing it rejects the changes. New people arrive with gender and party filled in, and the rest marked *check*. Fill those in (in `people.json`, or with the Manage panel on your copy) before or after merging. Until a person has a birth date, origin and religion, they can be guessed but are never the daily answer.
+## Disclaimer
 
-If the job fails at the step "Compare with the Knesset website", the Knesset site probably refused GitHub's servers. Run `python scripts/check_knesset.py` on your own computer instead, then commit the result.
-
-### Photos
-
-Photos in `photos/` are published with the site. Official Knesset portraits belong to the State of Israel or to third parties under the Knesset website's terms of use, so check that you may publish them.
-
-## Rules for the data
-
-- **Religion:** Jews are *Haredi* (Shas and UTJ), *Religious* (wears a kippah, or a woman who is publicly observant) or *Secular*. Arabs are *Muslim* or *Christian*. Druze are *Druze* in both origin and religion.
-- **Position:** *MK*, *Minister* (not an MK) or *MK + Minister*. Deputy ministers count as MKs.
-- **Party:** the Knesset faction. Ministers who left the Knesset under the Norwegian Law keep the faction they left.
-- **Since:** the year the person first entered the Knesset, or first joined the government if never an MK.
+Knessetdle is a fan-made game and is not affiliated with or endorsed by the Knesset or the Government of Israel. The data may lag behind the latest changes. The Religion column follows the game's rules above and isn't a statement about anyone's beliefs.
