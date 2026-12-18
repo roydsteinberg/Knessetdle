@@ -73,7 +73,7 @@ From the command line:
 | `python scripts/sync_data_js.py` | Rebuilds `data.js` after you edit `people.json` by hand. |
 | `python scripts/download_photos.py` | Downloads portraits (`--force` to replace, `--only 90,214` for some people). |
 
-`check_knesset.py` can also run on a schedule, for example as a daily GitHub Actions job that opens a pull request with the changes. Merging the pull request then approves them.
+The GitHub Actions workflow `.github/workflows/knesset-check.yml` runs `check_knesset.py` every morning. If anything changed, it opens a pull request named **Knesset data update** that lists each change. Merging the pull request approves the changes, and closing it rejects them. You can also run it by hand from the Actions tab. In a fork, allow it under **Settings → Actions → General → Workflow permissions → Allow GitHub Actions to create and approve pull requests**.
 
 ## Files
 
@@ -84,6 +84,7 @@ From the command line:
 | `data.js` | The same data for the game to load (generated, don't edit) |
 | `photos/` | Portraits, named after each person's number (not in the repository) |
 | `scripts/` | The data scripts above, plus `build_initial_data.py`, which built the first version of the data |
+| `.github/workflows/` | The daily Knesset check |
 
 ## Disclaimer
 

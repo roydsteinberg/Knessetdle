@@ -1,0 +1,43 @@
+name: Check the Knesset for changes
+
+on:
+  schedule:
+    - cron: "17 3 * * *"   # every day, about 05:17 Israel time
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare with the Knesset website
+        env:
+          KD_SUMMARY_FILE: ${{ runner.temp }}/changes.md
+        run: |
+          python scripts/check_knesset.py
+          if [ -f "$KD_SUMMARY_FILE" ]; then
+            {
+              echo 'SUMMARY<<KD_EOF'
+              cat "$KD_SUMMARY_FILE"
+              echo 'KD_EOF'
+            } >> "$GITHUB_ENV"
+          fi
+      - name: Open a pull request with the changes
+        if: env.SUMMARY != ''
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: knesset-update
+          delete-branch: true
+          title: "Knesset data update"
+          commit-message: "Update data from the Knesset website"
+          body: ${{ env.SUMMARY }}
+          add-paths: |
+            people.json
+            data.js
