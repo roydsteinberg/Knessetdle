@@ -49,13 +49,13 @@ git clone https://github.com/roydsteinberg/Knessetdle.git
 
 Open `index.html` in a browser. Nothing needs to be installed or built.
 
-**Photos** aren't included in this repository. Official portraits belong to the State of Israel or to third parties under the Knesset website's terms of use. To show them in your own copy, run:
+**Photos** are the official Knesset portraits, in `photos/`. To fetch portraits for people added later, run:
 
 ```
 python scripts/download_photos.py
 ```
 
-This downloads each portrait into `photos/` and links it in the data. Without photos, the game shows each person's initials.
+This downloads each missing portrait into `photos/` and links it in the data. Anyone without a photo is shown by their initials.
 
 ## Keeping the data up to date
 
@@ -82,10 +82,10 @@ The GitHub Actions workflow `.github/workflows/knesset-check.yml` runs `check_kn
 | `index.html` | The whole game |
 | `people.json` | The data, one person per line: edit this |
 | `data.js` | The same data for the game to load (generated, don't edit) |
-| `photos/` | Portraits, named after each person's number (not in the repository) |
+| `photos/` | Portraits, named after each person's number |
 | `scripts/` | The data scripts above, plus `build_initial_data.py`, which built the first version of the data |
 | `.github/workflows/` | The daily Knesset check |
 
 ## Disclaimer
 
-Knessetdle is a fan-made game and is not affiliated with or endorsed by the Knesset or the Government of Israel. The data may lag behind the latest changes. The Religion column follows the game's rules above and isn't a statement about anyone's beliefs.
+Knessetdle is a fan-made game and is not affiliated with or endorsed by the Knesset or the Government of Israel. The data may lag behind the latest changes. The Religion column follows the game's rules above and isn't a statement about anyone's beliefs. Portraits come from the Knesset website, and their rights belong to the State of Israel or to third parties under that site's terms of use.
