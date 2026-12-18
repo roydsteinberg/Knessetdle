@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knessetdle</title>
+<meta name="claude:search" content="A daily guessing game, a Wordle and Pokédle spin-off, about the members of Israel's current Knesset and government. Players type a name and each guess reveals coloured tiles for gender, origin, religion, position, party, age and year of first entry, with arrows for higher or lower. It switches between Hebrew and English, celebrates a win with statistics, and has an editor panel for reviewing data updates and adding photos.">
+<meta name="description" content="Knessetdle: guess today's Knesset member or minister.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--blue:#0038b8;--deep:light-dark(#0a2a7a,#071a4d);--bg:light-dark(#ffffff,#0b1226);--card:light-dark(#f3f5fb,#141d38);--line:light-dark(#d9deec,#26304f);--ink:light-dark(#0d1530,#eef1fa);--mute:light-dark(#56607a,#a4adc6);--g:#13a943;--o:#e8862a;--r:#cf4038;--focus:#ffcf33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff;position:relative;overflow:hidden}
+header .in{max-width:1100px;margin:0 auto;padding:14px 16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:-.01em}
+header h1 small{display:block;font-size:14px;font-weight:500;opacity:.8;letter-spacing:0}
+.tools{margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tb{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:500}
+.tb:hover{background:rgba(255,255,255,.12)}
+.tb.solid{background:#fff;color:var(--deep);border-color:#fff}
+.facade{display:block;width:100%;height:auto;margin-top:6px}
+claude-share{--claude-color:#fff;--claude-height:44px;--claude-radius:22px}
+</style>
+<header>
+  <div class="in">
+    <div>
+      <h1 id="title">כנסתדל<small id="subtitle">נחשו את חבר/ת הכנסת או השר/ה של היום</small></h1>
+    </div>
+    <div class="tools">
+      <button class="tb solid" id="langBtn" type="button" aria-label="Switch language">English</button>
+      <button class="tb" id="helpBtn" type="button">איך משחקים</button>
+      <button class="tb" id="statsBtn" type="button">סטטיסטיקה</button>
+      <button class="tb" id="adminBtn" type="button" hidden>ניהול</button>
+      <claude-share></claude-share>
+    </div>
+  </div>
+  <svg class="facade" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <rect x="0" y="96" width="1200" height="24" fill="rgba(255,255,255,.10)"/>
+    <rect x="300" y="30" width="600" height="66" fill="rgba(255,255,255,.16)"/>
+    <rect x="290" y="22" width="620" height="10" fill="rgba(255,255,255,.28)"/>
+    <g fill="rgba(255,255,255,.34)">
+      <rect x="318" y="36" width="14" height="60"/><rect x="358" y="36" width="14" height="60"/><rect x="398" y="36" width="14" height="60"/><rect x="438" y="36" width="14" height="60"/><rect x="478" y="36" width="14" height="60"/><rect x="518" y="36" width="14" height="60"/><rect x="558" y="36" width="14" height="60"/><rect x="598" y="36" width="14" height="60"/><rect x="638" y="36" width="14" height="60"/><rect x="678" y="36" width="14" height="60"/><rect x="718" y="36" width="14" height="60"/><rect x="758" y="36" width="14" height="60"/><rect x="798" y="36" width="14" height="60"/><rect x="838" y="36" width="14" height="60"/><rect x="868" y="36" width="14" height="60"/>
+    </g>
+    <path d="M0 110 Q300 88 600 104 T1200 100 V120 H0Z" style="fill:var(--bg)"/>
+  </svg>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:8px 16px 40px}
+.prompt{max-width:620px;margin:0 auto 18px;text-align:center}
+.prompt h2{font-size:clamp(22px,4vw,30px);line-height:1.1;margin:6px 0 4px}
+.prompt p{margin:0;color:var(--mute)}
+.search{position:relative;max-width:520px;margin:16px auto 8px}
+.search input{width:100%;height:56px;border-radius:28px;border:2px solid var(--blue);background:var(--bg);padding:0 22px;font-size:18px}
+.search input:disabled{opacity:.6}
+.dd{position:absolute;inset-inline:0;top:60px;z-index:5;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.18);max-height:330px;overflow:auto;padding:6px}
+.opt{display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:10px;min-height:68px;text-align:start}
+.opt .av{width:56px;height:56px;font-size:18px}
+.opt.on,.opt:hover{background:var(--card)}
+.opt b{font-weight:500}
+.opt span{color:var(--mute);font-size:14px}
+.status{text-align:center;color:var(--mute);font-size:14px;min-height:22px}
+.modes{display:inline-flex;margin-top:14px;border:2px solid var(--blue);border-radius:24px;padding:3px;gap:3px}
+.modes button{min-height:40px;border:0;border-radius:20px;padding:0 20px;background:none;font-weight:500}
+.modes button[aria-selected=true]{background:var(--blue);color:#fff}
+.randbar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px}
+.randbar button{min-height:44px;border-radius:22px;border:1.5px solid var(--blue);background:none;color:var(--blue);font-weight:500;padding:0 16px}
+.randbar span{color:var(--mute);font-size:14px}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;overflow:hidden;background:#667}
+.av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+</style>
+<main>
+  <section class="prompt">
+    <h2 id="promptTitle">מי ח"כ או השר/ה של היום?</h2>
+    <p id="promptSub">הקלידו שם. כל ניחוש חושף את התכונות שלו, וצבע כל משבצת מראה כמה הוא קרוב.</p>
+    <div class="modes" role="tablist"><button type="button" role="tab" id="mDaily" aria-selected="true">יומי</button><button type="button" role="tab" id="mRand" aria-selected="false">אקראי</button></div>
+    <div class="search">
+      <input id="q" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="dd" aria-autocomplete="list" placeholder="הקלידו שם…" disabled>
+      <div class="dd" id="dd" role="listbox" hidden></div>
+    </div>
+    <div class="status" id="status">טוען נתונים…</div>
+    <div class="randbar" id="randBar" hidden><button type="button" id="newRand">אדם אחר</button><span id="randMsg"></span></div>
+  </section>
+
+<style>
+.board{margin:8px auto 0;width:max-content;max-width:100%}
+.grid{display:grid;grid-template-columns:210px repeat(7,82px);gap:6px;padding:4px 2px 10px}
+.hd{font-size:13px;color:var(--mute);text-align:center;font-weight:500;align-self:end;padding-bottom:2px;border-bottom:3px solid var(--line)}
+.who{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.2;font-weight:500}
+.who .av{width:76px;height:76px;font-size:24px}
+.who[data-a]{animation:fade .4s both}
+.tile{position:relative;height:82px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:700;font-size:14px;line-height:1.15;padding:4px;isolation:isolate}
+.tile.g{background:var(--g)}.tile.o{background:var(--o)}.tile.r{background:var(--r)}
+.tile[data-a]{animation:flip .65s both}
+.tile.jump{animation:jump .55s both}
+.tile.up::before,.tile.down::before{content:"";position:absolute;inset:5px 12px;z-index:-1;background:rgba(255,255,255,.26);clip-path:polygon(50% 0,100% 42%,68% 42%,68% 100%,32% 100%,32% 42%,0 42%)}
+.tile.down::before{clip-path:polygon(32% 0,68% 0,68% 58%,100% 58%,50% 100%,0 58%,32% 58%)}
+@keyframes flip{0%{transform:rotateX(90deg);opacity:0}60%{transform:rotateX(-12deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}
+@keyframes jump{0%,100%{transform:none}40%{transform:translateY(-16px) scale(1.04)}70%{transform:translateY(3px)}}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:14px 0 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:6px}
+.legend .lgar{width:16px;height:18px;border-radius:0;background:var(--mute);clip-path:polygon(50% 0,100% 42%,68% 42%,68% 100%,32% 100%,32% 42%,0 42%)}
+@media(max-width:600px){.grid{grid-template-columns:84px repeat(7,66px);gap:5px}.tile{height:66px;font-size:12px}.who{flex-direction:column;justify-content:center;gap:3px;font-size:11px;text-align:center}.who .av{width:52px;height:52px;font-size:17px}.hd{font-size:12px}}
+</style>
+  <section class="board scroll" id="board" aria-live="polite">
+    <div class="grid" id="grid"></div>
+  </section>
+  <div class="legend" id="legend"></div>
+
+<style>
+.win{max-width:620px;margin:22px auto 0;background:var(--blue);color:#fff;border-radius:22px;padding:22px;text-align:center}
+.win .av{width:140px;height:140px;font-size:44px;margin:0 auto 10px;border:4px solid #fff}
+.win h3{margin:0;font-size:28px;line-height:1.1}
+.win p{margin:6px 0}
+.win .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.win button{min-height:44px;border-radius:22px;border:0;background:#fff;color:var(--blue);font-weight:700;padding:0 18px}
+.clock{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.yest{text-align:center;color:var(--mute);margin-top:18px;font-size:15px}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:13px;text-align:center}
+footer a{color:inherit}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+</style>
+  <section class="win" id="win" hidden></section>
+  <p class="yest" id="yest"></p>
+</main>
+<footer id="foot"></footer>
+<canvas id="confetti" hidden></canvas>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(5,10,30,.55);display:grid;place-items:center;padding:12px}
+.box{background:var(--bg);color:var(--ink);border-radius:20px;width:min(720px,100%);max-height:92vh;overflow:auto;padding:20px 20px 24px;position:relative}
+.box.wide{width:min(980px,100%)}
+.box.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.box h3{margin:0 0 10px;font-size:24px;line-height:1.15;padding-inline-end:48px}
+.box h4{margin:18px 0 6px;font-size:17px}
+.x{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:22px;line-height:1}
+.box ul{padding-inline-start:20px;margin:6px 0}
+.hero{background:var(--g);color:#fff;border-radius:16px;padding:16px;text-align:center;margin:-4px 0 14px}
+.hero .av{width:124px;height:124px;font-size:40px;margin:0 auto 8px;border:4px solid #fff}
+.hero b{display:block;font-size:24px;line-height:1.15}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.stats b{display:block;font-size:32px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+.dist{display:grid;gap:4px;margin-top:6px}
+.dist div{display:grid;grid-template-columns:2.6em 1fr;align-items:center;gap:6px;font-size:14px}
+.dist i{display:block;height:24px;border-radius:6px;background:var(--mute);color:#fff;font-style:normal;font-weight:700;font-size:13px;padding-inline:8px;line-height:24px;text-align:end;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.dist .me i{background:var(--g)}
+.btn{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-weight:500}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ok{background:var(--g);border-color:var(--g);color:#fff}
+.btn.no{background:transparent;color:var(--r);border-color:var(--r)}
+.btn:disabled{opacity:.5}
+.tabs{display:flex;gap:6px;margin:6px 0 12px;border-bottom:2px solid var(--line)}
+.tabs button{min-height:44px;border:0;background:none;padding:0 12px;font-weight:500;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{border-color:var(--blue);color:var(--blue)}
+.note{font-size:14px;color:var(--mute);margin:6px 0}
+textarea,.fld input,.fld select{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:10px;font-size:16px}
+textarea{min-height:120px}
+.chg{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;display:grid;gap:6px}
+.chg .what{font-weight:500}
+.chg .acts{display:flex;gap:8px;flex-wrap:wrap}
+.chg a{overflow-wrap:anywhere}
+.ppl{display:grid;gap:4px;margin-top:8px}
+.pr{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;min-height:68px;background:none;text-align:start;width:100%}
+.pr .av{width:56px;height:56px;font-size:18px}
+.form .av{width:96px;height:96px;font-size:30px}
+.pr .nm{flex:1}
+.pr .nm span{display:block;font-size:13px;color:var(--mute)}
+.flag{font-size:12px;font-weight:700;color:#fff;background:var(--o);border-radius:10px;padding:2px 8px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;border:1.5px solid var(--blue);border-radius:14px;padding:12px;margin:6px 0 10px}
+.fld label{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.fld.chk label{color:var(--o);font-weight:700}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.savebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.savebar b{flex:1;min-width:12em}
+</style>
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="box" id="box"><button class="x" id="dlgX" type="button" aria-label="Close">×</button><div id="dlgBody"></div></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+{
+/* ---------- text ---------- */
+const T={
+he:{dir:'rtl',title:'כנסתדל',sub:'נחשו את חבר/ת הכנסת או השר/ה של היום',lang:'English',help:'איך משחקים',stats:'סטטיסטיקה',admin:'ניהול',daily:'יומי',rand:'אקראי',randSub:'סבב אימון עם אדם אקראי. לא נספר בסטטיסטיקה.',newRand:'אדם אחר',was:n=>`זה היה/תה: ${n}`,again:'סבב נוסף',randT:'סבב אקראי',
+ pt:'מי ח"כ או השר/ה של היום?',ps:'הקלידו שם. כל ניחוש חושף את התכונות שלו, וצבע כל משבצת מראה כמה הוא קרוב.',ph:'הקלידו שם…',
+ loading:'טוען נתונים…',noData:'לא ניתן לטעון את הנתונים.',guesses:n=>n===1?'ניחוש אחד':`${n} ניחושים`,none:'אין תוצאות',
+ cols:['','מגדר','מוצא','דת','תפקיד','מפלגה','גיל','שנת כניסה'],
+ lg:['נכון','חלקי','לא נכון','התשובה גבוהה/נמוכה יותר'],
+ g:{m:'זכר',f:'נקבה'},eth:{jewish:'יהודי',arab:'ערבי',druze:'דרוזי'},
+ rel:{secular:'חילוני',religious:'דתי',haredi:'חרדי',muslim:'מוסלמי',christian:'נוצרי',druze:'דרוזי'},
+ pos:{mk:{m:'ח"כ',f:'ח"כית'},min:{m:'שר',f:'שרה'},both:{m:'ח"כ ושר',f:'ח"כית ושרה'}},
+ posPlain:{mk:'חבר/ת כנסת',min:'שר/ה (לא ח"כ)',both:'ח"כ ושר/ה'},
+ won:'מצאתם!',in:n=>`ב${n===1?'ניחוש אחד':`־${n} ניחושים`}`,share:'העתקת תוצאה',copied:'הועתק',next:'הבא בעוד',yest:(n)=>`התשובה של אתמול: ${n}`,
+ played:'משחקים',winp:'% ניצחונות',streak:'רצף נוכחי',maxs:'רצף שיא',dist:'התפלגות ניחושים',
+ foot:(d)=>`הנתונים מאתר הכנסת, נכון ל־${d}. ההכרעה בעמודת הדת לפי כללי המשחק.`,
+ helpT:'איך משחקים',
+ helpB:`<p>בכל יום נבחר/ת אחד/ת מ־120 חברי הכנסת ה־26 או משרי הממשלה ה־38. הקלידו שם ובחרו מהרשימה. אין הגבלת ניחושים.</p>
+ <h4>צבעי המשבצות</h4><ul><li><b style="color:var(--g)">ירוק</b>: התכונה זהה.</li><li><b style="color:var(--o)">כתום</b>: התאמה חלקית (בתפקיד: ח"כ ושר/ה מול ח"כ בלבד או שר/ה בלבד).</li><li><b style="color:var(--r)">אדום</b>: אין התאמה. בגיל ובשנת הכניסה, החץ מראה אם התשובה גבוהה או נמוכה יותר.</li></ul>
+ <h4>העמודות</h4><ul><li><b>מגדר</b>: זכר או נקבה.</li><li><b>מוצא</b>: יהודי, ערבי או דרוזי.</li><li><b>דת</b>: יהודים: חרדי (ש"ס ויהדות התורה), דתי (חובש כיפה או שומרת מצוות בפומבי) או חילוני. ערבים: מוסלמי או נוצרי. דרוזים: דרוזי.</li><li><b>תפקיד</b>: ח"כ, שר/ה שאינו ח"כ, או שניהם. סגני שרים נחשבים ח"כים.</li><li><b>מפלגה</b>: הסיעה בכנסת. שרים שהתפטרו מהכנסת לפי החוק הנורבגי משויכים לסיעה שממנה התפטרו.</li><li><b>גיל</b>: הגיל היום.</li><li><b>שנת כניסה</b>: השנה שבה נכנס/ה לראשונה לכנסת, או לממשלה למי שלא כיהן כח"כ.</li></ul>`,
+ adm:{t:'ניהול נתונים',upd:'עדכונים',ppl:'אנשים',
+  webT:'בדיקה ברשת',webB:'Claude יחפש ברשת שינויים מאז הבדיקה האחרונה (התפטרויות, מחליפים, פיצולי סיעות, מינויים) ויציע אותם לאישור. שום דבר לא משתנה במשחק לפני שתאשרו.',web:'חיפוש שינויים ברשת',
+  last:d=>d?`בדיקה אחרונה: ${d}`:'עדיין לא בוצעה בדיקה',
+  pasteT:'השוואה לעמוד מאתר הכנסת',pasteB:'פתחו את עמוד "כל חברי הכנסת" או "תפקידים בממשלה" באתר הכנסת, סמנו הכל, העתיקו והדביקו כאן.',paste:'השוואה',
+  kT:'בדיקה מול אתר הכנסת',kB:'המשחק קורא את נתוני חברי הכנסת והשרים מאתר הכנסת ומציג את ההבדלים לאישור: מי נכנס ומי עזב, שינויי סיעה ומינויים. מגדר, מוצא, דת ותמונות לא משתנים. אנשים חדשים מסומנים "לבדיקה" כדי שתשלימו את הפרטים.',k:'בדיקה מול אתר הכנסת',kFail:'לא ניתן לקרוא את אתר הכנסת מכאן. נסו שוב מאוחר יותר.',
+  pend:'שינויים שממתינים לאישור',noPend:'אין שינויים שממתינים לאישור.',ok:'אישור',no:'דחייה',okAll:'אישור הכל',
+  busy:'בודק…',found:n=>n?`נמצאו ${n} שינויים לאישור.`:'לא נמצאו שינויים.',err:'הבדיקה נכשלה: ',noSample:'הבדיקה בעזרת Claude לא זמינה בתצוגה הזו.',
+  filter:'חיפוש לפי שם',onlyChk:'רק פריטים לבדיקה',add:'הוספת אדם',toCheck:'לבדיקה',removed:'הוסר/ה מהמשחק',
+  save:'שמירה',cancel:'ביטול',photo:'תמונה',upload:'העלאת תמונה',rmPhoto:'הסרת תמונה',remove:'להסיר מהמשחק',saveFirst:'שמרו את האדם לפני הוספת תמונה.',
+  photoNote:'תמונות נשמרות כקבצים שמעלים כאן. קישורים לתמונות מאתרים אחרים לא ייטענו בעמוד.',
+  photoNoteL:'התמונה נשמרת בתיקייה photos שליד קובץ המשחק, בשם מספר האדם.',
+  f:{he:'שם בעברית',en:'שם באנגלית',party:'מפלגה',g:'מגדר',eth:'מוצא',rel:'דת',pos:'תפקיד',dob:'תאריך לידה',since:'שנת כניסה'},
+  saved:'נשמר',noDb:'שמירת שינויים לא זמינה בתצוגה הזו.',ty:{update:'עדכון',add:'הוספה',remove:'הסרה'},newParty:'מפלגה חדשה',
+  unsaved:n=>`${n} שינויים שלא נשמרו בקבצים`,allSaved:'כל השינויים שמורים בקבצים.',connect:'חיבור לתיקיית המשחק',connected:n=>`מחובר לתיקייה ${n}`,
+  saveFiles:'שמירת הקבצים',download:'הורדת הקבצים',discard:'ביטול השינויים',wrongDir:'בחרו את התיקייה שבה נמצא קובץ המשחק (index.html).',
+  filesSaved:'נשמרו data.js ו־people.json.',filesDl:'הקבצים ירדו לתיקיית ההורדות. העבירו את data.js ו־people.json לתיקיית המשחק במקום הקיימים.',
+  photoDl:n=>`התמונה ירדה בשם ${n}. העבירו אותה לתיקייה photos שליד המשחק.`,localNote:'השינויים חלים מיד בדפדפן הזה. כדי שיופיעו לכולם, שמרו את הקבצים.'}},
+en:{dir:'ltr',title:'Knessetdle',sub:"Guess today's Knesset member or minister",lang:'עברית',help:'How to play',stats:'Stats',admin:'Manage',daily:'Daily',rand:'Random',randSub:'Practice with a random person. It doesn’t count in your stats.',newRand:'New person',was:n=>`It was ${n}`,again:'Play again',randT:'Random round',
+ pt:"Who is today's MK or minister?",ps:'Type a name. Each guess reveals its traits, and each tile’s colour shows how close you are.',ph:'Type a name…',
+ loading:'Loading data…',noData:'The data could not be loaded.',guesses:n=>n===1?'1 guess':`${n} guesses`,none:'No matches',
+ cols:['','Gender','Origin','Religion','Position','Party','Age','Since'],
+ lg:['Correct','Partial','Wrong','Answer is higher/lower'],
+ g:{m:'Male',f:'Female'},eth:{jewish:'Jewish',arab:'Arab',druze:'Druze'},
+ rel:{secular:'Secular',religious:'Religious',haredi:'Haredi',muslim:'Muslim',christian:'Christian',druze:'Druze'},
+ pos:{mk:{m:'MK',f:'MK'},min:{m:'Minister',f:'Minister'},both:{m:'MK + Minister',f:'MK + Minister'}},
+ posPlain:{mk:'MK',min:'Minister (not an MK)',both:'MK + Minister'},
+ won:'You got it!',in:n=>`in ${n===1?'1 guess':n+' guesses'}`,share:'Copy result',copied:'Copied',next:'Next one in',yest:n=>`Yesterday's answer: ${n}`,
+ played:'Played',winp:'Win %',streak:'Current streak',maxs:'Best streak',dist:'Guess distribution',
+ foot:d=>`Data from the Knesset website, as of ${d}. Religion follows the game's rules.`,
+ helpT:'How to play',
+ helpB:`<p>Every day one of the 120 members of the 26th Knesset or the ministers of the 38th government is chosen. Type a name and pick from the list. Guesses are unlimited.</p>
+ <h4>Tile colours</h4><ul><li><b style="color:var(--g)">Green</b>: exact match.</li><li><b style="color:var(--o)">Orange</b>: partial match (Position: MK + Minister against MK only or Minister only).</li><li><b style="color:var(--r)">Red</b>: no match. For Age and Since, the arrow shows whether the answer is higher or lower.</li></ul>
+ <h4>Columns</h4><ul><li><b>Gender</b>: male or female.</li><li><b>Origin</b>: Jewish, Arab or Druze.</li><li><b>Religion</b>: Jews: Haredi (Shas and UTJ), Religious (wears a kippah, or publicly observant) or Secular. Arabs: Muslim or Christian. Druze: Druze.</li><li><b>Position</b>: MK, minister who is not an MK, or both. Deputy ministers count as MKs.</li><li><b>Party</b>: Knesset faction. Ministers who left the Knesset under the Norwegian Law keep the faction they left.</li><li><b>Age</b>: age today.</li><li><b>Since</b>: year first entered the Knesset, or the government for those never an MK.</li></ul>`,
+ adm:{t:'Manage data',upd:'Updates',ppl:'People',
+  webT:'Check the web',webB:'Claude searches the web for changes since the last check (resignations, replacements, faction splits, appointments) and lists them for your approval. Nothing changes in the game until you approve.',web:'Search the web for changes',
+  last:d=>d?`Last check: ${d}`:'Not checked yet',
+  pasteT:'Compare with a Knesset page',pasteB:'Open the "All current MKs" or "Government positions" page on the Knesset website, select all, copy, and paste it here.',paste:'Compare',
+  kT:'Check the Knesset website',kB:'The game reads the list of MKs and ministers from the Knesset website and lists the differences for your approval: who joined or left, faction changes and appointments. Gender, origin, religion and photos are never changed. New people are marked "to check" so you can fill in their details.',k:'Check the Knesset website',kFail:'The Knesset website could not be read from here. Try again later.',
+  pend:'Changes waiting for approval',noPend:'No changes are waiting.',ok:'Approve',no:'Reject',okAll:'Approve all',
+  busy:'Checking…',found:n=>n?`Found ${n} change${n>1?'s':''} to review.`:'No changes found.',err:'The check failed: ',noSample:'The Claude check is not available in this view.',
+  filter:'Search by name',onlyChk:'Only items to check',add:'Add person',toCheck:'to check',removed:'removed from game',
+  save:'Save',cancel:'Cancel',photo:'Photo',upload:'Upload photo',rmPhoto:'Remove photo',remove:'Remove from game',saveFirst:'Save the person before adding a photo.',
+  photoNote:'Photos are files you upload here. Links to images on other sites will not load in the page.',
+  photoNoteL:'The photo is saved in the photos folder next to the game file, named after the person’s number.',
+  f:{he:'Hebrew name',en:'English name',party:'Party',g:'Gender',eth:'Origin',rel:'Religion',pos:'Position',dob:'Date of birth',since:'Since'},
+  saved:'Saved',noDb:'Saving changes is not available in this view.',ty:{update:'Update',add:'Add',remove:'Remove'},newParty:'New party',
+  unsaved:n=>`${n} change${n>1?'s':''} not yet saved to the files`,allSaved:'All changes are saved to the files.',connect:'Connect the game folder',connected:n=>`Connected to the folder ${n}`,
+  saveFiles:'Save files',download:'Download files',discard:'Discard changes',wrongDir:'Choose the folder that holds the game file (index.html).',
+  filesSaved:'Saved data.js and people.json.',filesDl:'The files went to your Downloads folder. Move data.js and people.json into the game folder, replacing the old ones.',
+  photoDl:n=>`The photo was downloaded as ${n}. Move it into the photos folder next to the game.`,localNote:'Changes apply at once in this browser. Save the files so everyone gets them.'}}
+};
+const FIELDS=['he','en','party','g','eth','rel','pos','dob','since'];
+const ENUM={g:['m','f'],eth:['jewish','arab','druze'],rel:['secular','religious','haredi','muslim','christian','druze'],pos:['mk','min','both']};
+const KNESSET_API='https://www.knesset.gov.il/WebSiteApi/knessetapi/MkLobby/GetMkLobbyData?lang=';
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+let lang=LS.get('kd:lang','he'),playMode=LS.get('kd:mode','daily')==='rand'?'rand':'daily',revealId=null;
+let base=null, overrides={}, extraParties={}, people=[], byId={}, parties={};
+let mode=null, db=null, user=null, assets=null, sample=null;
+let today='', game=null, started=false, pending=[], meta={}, justPicked=null, busy=false;
+let dirHandle=null;
+const IN_CLAUDE=!!window.claude?.use;
+const LOCAL_OK=!IN_CLAUDE&&(location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||location.hash==='#manage');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hot=window.claude?.hot;
+
+/* ---------- dates (Jerusalem) ---------- */
+const jDate=(d=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(d);
+const dayNum=s=>Math.round(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5);
+const shiftDay=(s,n)=>new Date((dayNum(s)+n)*864e5).toISOString().slice(0,10);
+function secsToMidnight(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return 86400-(+p.hour*3600+ +p.minute*60+ +p.second)}
+function age(dob){if(!dob)return null;const [y,m,d]=today.split('-').map(Number);const [by,bm,bd]=dob.split('-').map(Number);let a=y-by;if(m<bm||(m===bm&&d<bd))a--;return a}
+
+/* ---------- data ---------- */
+function rebuild(){
+  parties={...base.parties,...extraParties};
+  const list=[];
+  for(const p of base.people){const id=String(p.id);const o=overrides[id]||{};if(o.removed)continue;list.push({...clean(p),...clean(o),id})}
+  for(const [id,o] of Object.entries(overrides)){if(o.added&&!o.removed&&!base.people.some(p=>String(p.id)===id))list.push({...clean(o),id})}
+  people=list;byId=Object.fromEntries(list.map(p=>[p.id,p]));
+}
+function clean(o){const r={};for(const k of FIELDS)if(o[k]!==undefined&&o[k]!==null)r[k]=k==='since'?(o[k]===''?'':Number(o[k])):(k==='party'?String(o[k]):o[k]);if(o.photo)r.photo=String(o.photo);if(Array.isArray(o.check))r.check=o.check;return r}
+const complete=p=>p.dob&&p.since&&p.party&&parties[p.party]&&ENUM.g.includes(p.g)&&ENUM.eth.includes(p.eth)&&ENUM.rel.includes(p.rel)&&ENUM.pos.includes(p.pos);
+function pool(){return people.filter(complete).map(p=>p.id).sort((a,b)=>String(a).localeCompare(String(b),'en',{numeric:true}))}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function answerFor(date){const ids=pool();if(!ids.length)return null;const r=mulberry(26);for(let i=ids.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}return ids[((dayNum(date)%ids.length)+ids.length)%ids.length]}
+
+const nm=p=>p?(lang==='he'?p.he:(p.en||p.he)):'';
+const pn=id=>{const x=parties[id];return x?(lang==='he'?x.he:x.en):'—'};
+const pc=id=>parties[id]?.color||'#667';
+function initials(p){const w=nm(p).replace(/[()"'״׳]/g,'').split(/\s+/).filter(Boolean);return(w[0]?.[0]||'')+(w.length>1?w[w.length-1][0]:'')}
+function photoSrc(ph){if(!ph)return '';if(/^photos\/[\w.\-]+$/.test(ph))return ph;if(/^[\w\-]+$/.test(ph))return '/_blob/'+encodeURIComponent(ph);return ''}
+function avatar(p,cls='av'){const src=photoSrc(p.photo);const ini=esc(initials(p));return `<span class="${cls}" style="background:${esc(pc(p.party))}" data-i="${ini}" aria-hidden="true">${src?`<img alt="" src="${esc(src)}">`:ini}</span>`}
+document.addEventListener('error',e=>{const s=e.target?.tagName==='IMG'&&e.target.parentElement;if(s?.dataset?.i!==undefined)s.textContent=s.dataset.i},true);
+const norm=s=>String(s||'').toLowerCase().replace(/[\u0591-\u05C7"'`׳״().\-]/g,'').replace(/\s+/g,' ').trim();
+
+/* ---------- compare ---------- */
+function cmp(g,a){
+  const eq=k=>g[k]===a[k]?'g':'r';
+  const pos=g.pos===a.pos?'g':((g.pos==='both'||a.pos==='both')?'o':'r');
+  const ga=age(g.dob),aa=age(a.dob);
+  const num=(x,y)=>x===y?{c:'g',d:''}:{c:'r',d:y>x?'up':'down'};
+  return {g:eq('g'),eth:eq('eth'),rel:eq('rel'),pos,party:String(g.party)===String(a.party)?'g':'r',age:num(ga,aa),since:num(g.since,a.since),ga};
+}
+/* higher/lower is shown as a large arrow behind the number */
+const arrowHtml=()=>'';
+const arrowCls=d=>d?' '+d:'';
+
+/* ---------- render ---------- */
+function applyLang(){
+  const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=t.dir;
+  $('title').firstChild.nodeValue=t.title;$('subtitle').textContent=t.sub;$('langBtn').textContent=t.lang;
+  $('helpBtn').textContent=t.help;$('statsBtn').textContent=t.stats;$('adminBtn').textContent=t.admin+(pending.length?` (${pending.length})`:'');
+  $('promptTitle').textContent=playMode==='rand'?t.randT:t.pt;$('promptSub').textContent=playMode==='rand'?t.randSub:t.ps;$('q').placeholder=t.ph;
+  $('mDaily').textContent=t.daily;$('mRand').textContent=t.rand;$('mDaily').setAttribute('aria-selected',playMode==='daily');$('mRand').setAttribute('aria-selected',playMode==='rand');$('newRand').textContent=t.newRand;
+  $('legend').innerHTML=`<span><i style="background:var(--g)"></i>${esc(t.lg[0])}</span><span><i style="background:var(--o)"></i>${esc(t.lg[1])}</span><span><i style="background:var(--r)"></i>${esc(t.lg[2])}</span><span><i class="lgar"></i>${esc(t.lg[3])}</span>`;
+  if(base)$('foot').innerHTML=`${esc(t.foot(base.asOf))} · <a href="https://main.knesset.gov.il/mk/apps/mklobby/main/current-knesset-mks/all-current-mks">knesset.gov.il</a>`;
+}
+const STAG=.3,FLIP=.65,REVEAL=(7*STAG+FLIP)*1000;
+function render(){
+  applyLang();if(!game)return;
+  const t=T[lang];const a=byId[game.answer];
+  const rows=game.guesses.map(id=>byId[id]).filter(Boolean).reverse();
+  let h=rows.length?t.cols.map(c=>`<div class="hd">${esc(c)}</div>`).join(''):'';
+  rows.forEach((g,i)=>{const c=cmp(g,a);const an=g.id===justPicked&&!reduced;const d=k=>an?` style="animation-delay:${(k*STAG).toFixed(2)}s" data-a="1"`:'';const r=i===0?' data-row="0"':'';
+    h+=`<div class="who"${an?' data-a="1"':''}>${avatar(g)}<span>${esc(nm(g))}</span></div>
+    <div class="tile ${c.g}"${d(0)}${r}>${esc(t.g[g.g]??'?')}</div>
+    <div class="tile ${c.eth}"${d(1)}${r}>${esc(t.eth[g.eth]??'?')}</div>
+    <div class="tile ${c.rel}"${d(2)}${r}>${esc(t.rel[g.rel]??'?')}</div>
+    <div class="tile ${c.pos}"${d(3)}${r}>${esc(t.pos[g.pos]?.[g.g]??'?')}</div>
+    <div class="tile ${c.party}"${d(4)}${r}>${esc(pn(g.party))}</div>
+    <div class="tile ${c.age.c}${arrowCls(c.age.d)}"${d(5)}${r}>${esc(c.ga??'?')}${arrowHtml(c.age.d)}</div>
+    <div class="tile ${c.since.c}${arrowCls(c.since.d)}"${d(6)}${r}>${esc(g.since||'?')}${arrowHtml(c.since.d)}</div>`});
+  $('grid').innerHTML=h;
+  const won=game.guesses.includes(game.answer);
+  $('q').disabled=won||busy;
+  $('status').textContent=game.guesses.length&&!won?t.guesses(game.guesses.length):'';
+  const w=$('win');w.hidden=!won||busy;
+  const daily=playMode==='daily';
+  if(won&&!busy){w.innerHTML=`${avatar(a)}<h3>${esc(t.won)} ${esc(nm(a))}</h3><p>${esc(pn(a.party))} · ${esc(t.in(game.guesses.length))}</p>
+    ${daily?`<p>${esc(t.next)}</p><div class="clock" data-clock></div>`:''}<div class="row"><button type="button" data-share>${esc(t.share)}</button>${daily?`<button type="button" id="winStats">${esc(t.stats)}</button>`:`<button type="button" data-again>${esc(t.again)}</button>`}</div>`;
+    $('winStats')&&($('winStats').onclick=()=>openStats(false));tick()}
+  $('randBar').hidden=daily||won||busy;$('randMsg').textContent=!daily&&revealId&&byId[revealId]?t.was(nm(byId[revealId])):'';
+  const y=daily?answerFor(shiftDay(today,-1)):null;$('yest').textContent=y&&byId[y]?t.yest(nm(byId[y])):'';
+}
+function tick(){const s=secsToMidnight();const txt=[s/3600|0,(s%3600)/60|0,s%60].map(n=>String(n).padStart(2,'0')).join(':');document.querySelectorAll('[data-clock]').forEach(c=>c.textContent=txt)}
+setInterval(()=>{tick();if(started&&jDate()!==today)startDay()},1000);
+
+function shareText(){
+  const a=byId[game.answer];const e={g:'🟩',o:'🟧',r:'🟥'};
+  const lines=game.guesses.map(id=>byId[id]).filter(Boolean).map(g=>{const c=cmp(g,a);return [c.g,c.eth,c.rel,c.pos,c.party,c.age.c,c.since.c].map(x=>e[x]).join('')});
+  return `${T[lang].title} ${playMode==='rand'?T[lang].randT:today} · ${T[lang].guesses(game.guesses.length)}\n${lines.join('\n')}`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const txt=shareText();
+  const fail=()=>{if(!b.nextElementSibling||b.nextElementSibling.tagName!=='TEXTAREA')b.insertAdjacentHTML('afterend',`<textarea readonly style="margin-top:8px;color:#000;width:100%">${esc(txt)}</textarea>`)};
+  try{navigator.clipboard.writeText(txt).then(()=>{b.textContent=T[lang].copied},fail)}catch{fail()}});
+
+/* ---------- search ---------- */
+let opts=[],hi=0;
+function showOpts(){
+  const q=norm($('q').value);const dd=$('dd');
+  if(!q||!game){dd.hidden=true;$('q').setAttribute('aria-expanded','false');return}
+  opts=people.filter(p=>!game.guesses.includes(p.id)&&(norm(p.he).includes(q)||norm(p.en).includes(q))).sort((a,b)=>{const s=p=>(norm(nm(p)).startsWith(q)?0:1);return s(a)-s(b)||nm(a).localeCompare(nm(b),lang)}).slice(0,12);
+  hi=0;dd.hidden=false;$('q').setAttribute('aria-expanded','true');
+  dd.innerHTML=opts.length?opts.map((p,i)=>`<div class="opt${i===hi?' on':''}" role="option" id="o${i}" data-i="${i}" aria-selected="${i===hi}">${avatar(p)}<div><b>${esc(nm(p))}</b><br><span>${esc(pn(p.party))}</span></div></div>`).join(''):`<div class="opt"><span>${esc(T[lang].none)}</span></div>`;
+}
+function setHi(i){hi=(i+opts.length)%opts.length;document.querySelectorAll('.opt[data-i]').forEach(o=>{const on=+o.dataset.i===hi;o.classList.toggle('on',on);o.setAttribute('aria-selected',on)});$('o'+hi)?.scrollIntoView({block:'nearest'})}
+function pick(p){if(!p||!game||busy||game.guesses.includes(p.id))return;game.guesses.push(p.id);save();$('q').value='';$('dd').hidden=true;
+  const win=p.id===game.answer;if(playMode==='daily'){recordPlay();if(win)recordWin()}
+  justPicked=p.id;busy=!reduced;render();justPicked=null;
+  const after=()=>{busy=false;render();if(win)celebrate();else $('q').focus()};
+  if(reduced)after();else setTimeout(after,REVEAL)}
+$('q').addEventListener('input',showOpts);
+$('q').addEventListener('keydown',e=>{if($('dd').hidden)return;if(e.key==='ArrowDown'){e.preventDefault();setHi(hi+1)}else if(e.key==='ArrowUp'){e.preventDefault();setHi(hi-1)}else if(e.key==='Enter'){e.preventDefault();pick(opts[hi])}else if(e.key==='Escape'){$('dd').hidden=true}});
+$('dd').addEventListener('click',e=>{const o=e.target.closest('.opt[data-i]');if(o)pick(opts[+o.dataset.i])});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('dd').hidden=true});
+
+/* ---------- win ---------- */
+function celebrate(){
+  document.querySelectorAll('.tile[data-row="0"]').forEach((t,k)=>{t.style.animationDelay=(k*.08)+'s';t.classList.add('jump')});
+  confetti();
+  setTimeout(()=>playMode==='daily'?openStats(true):openRandWin(),reduced?0:1300);
+}
+function confetti(){
+  if(reduced)return;const c=$('confetti');c.hidden=false;const x=c.getContext('2d');const W=c.width=innerWidth,H=c.height=innerHeight;
+  const cols=['#0038b8','#ffffff','#13a943','#e8862a','#ffcf33','#cf4038'];
+  const ps=Array.from({length:160},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,w:6+Math.random()*7,h:8+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}));
+  const t0=performance.now();
+  const step=now=>{const t=now-t0;x.clearRect(0,0,W,H);
+    for(const p of ps){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-t/2600);x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+    if(t<2600)requestAnimationFrame(step);else{x.clearRect(0,0,W,H);c.hidden=true}};
+  requestAnimationFrame(step);
+}
+
+/* ---------- stats ---------- */
+const S0={played:0,wins:0,streak:0,max:0,last:'',total:0,lastPlayed:'',dist:{}};
+const bucket=n=>n>=10?'10+':String(n);
+function save(){LS.set(playMode==='rand'?'kd:rand':'kd:day:'+today,game)}
+function recordPlay(){const s={...S0,...LS.get('kd:stats',S0)};if(s.lastPlayed===today)return;s.played++;s.lastPlayed=today;LS.set('kd:stats',s)}
+function recordWin(){const s={...S0,...LS.get('kd:stats',S0)};if(s.last===today)return;
+  s.wins++;s.total+=game.guesses.length;s.streak=s.last===shiftDay(today,-1)?s.streak+1:1;s.max=Math.max(s.max||0,s.streak);s.last=today;
+  const b=bucket(game.guesses.length);s.dist={...s.dist,[b]:(s.dist?.[b]||0)+1};LS.set('kd:stats',s)}
+function openStats(fresh){
+  const t=T[lang];const s={...S0,...LS.get('kd:stats',S0)};const streak=(s.last===today||s.last===shiftDay(today,-1))?s.streak:0;
+  const dg=LS.get('kd:day:'+today,null);const won=!!(dg&&byId[dg.answer]&&dg.guesses.includes(dg.answer));const a=won?byId[dg.answer]:null;const mine=won?bucket(dg.guesses.length):'';
+  const keys=['1','2','3','4','5','6','7','8','9','10+'];const mx=Math.max(1,...keys.map(k=>s.dist?.[k]||0));
+  let h=`<h3 id="dlgTitle">${esc(t.stats)}</h3>`;
+  if(fresh&&a)h+=`<div class="hero">${avatar(a)}<b>${esc(t.won)} ${esc(nm(a))}</b><span>${esc(t.in(dg.guesses.length))}</span></div>`;
+  h+=`<div class="stats"><div><b data-count="${s.played}">${s.played}</b><span>${esc(t.played)}</span></div><div><b data-count="${s.played?Math.round(100*s.wins/s.played):0}">${s.played?Math.round(100*s.wins/s.played):0}</b><span>${esc(t.winp)}</span></div><div><b data-count="${streak}">${streak}</b><span>${esc(t.streak)}</span></div><div><b data-count="${s.max||streak}">${s.max||streak}</b><span>${esc(t.maxs)}</span></div></div>`;
+  h+=`<h4>${esc(t.dist)}</h4><div class="dist">${keys.map(k=>{const v=s.dist?.[k]||0;return `<div class="${k===mine?'me':''}"><span>${k}</span><i data-w="${Math.max(8,Math.round(100*v/mx))}">${v}</i></div>`}).join('')}</div>`;
+  if(won)h+=`<h4>${esc(t.next)}</h4><div class="clock" data-clock></div>${playMode==='daily'?`<div class="row2" style="margin-top:10px"><button class="btn ok" type="button" data-share>${esc(t.share)}</button></div>`:''}`;
+  openDlg(h,false,null,fresh);tick();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.dist i').forEach(i=>i.style.width=i.dataset.w+'%')));
+  if(fresh&&!reduced)document.querySelectorAll('[data-count]').forEach(b=>{const end=+b.dataset.count;const t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/700);b.textContent=Math.round(end*k*(2-k));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+}
+
+/* ---------- game state ---------- */
+function startDay(){today=jDate();started=true;loadGame()}
+function loadGame(){
+  const saved=LS.get(playMode==='rand'?'kd:rand':'kd:day:'+today,null);
+  if(saved&&byId[saved.answer])game={answer:saved.answer,guesses:saved.guesses.filter(id=>byId[id])};
+  else if(playMode==='rand')newRandom(null);
+  else{const a=answerFor(today);game=a?{answer:a,guesses:[]}:null;if(game)save()}
+  $('q').value='';$('dd').hidden=true;$('q').disabled=!game;if(!game)$('status').textContent=T[lang].noData;render();
+}
+/* random rounds: any complete person except today's daily answer; kept apart from the daily game and its stats */
+function newRandom(prev){const ids=pool().filter(id=>id!==answerFor(today)&&id!==prev);game=ids.length?{answer:ids[Math.random()*ids.length|0],guesses:[]}:null;if(game)save()}
+function setMode(m){if(busy||m===playMode||!started)return;playMode=m;LS.set('kd:mode',m);revealId=null;loadGame()}
+$('mDaily').onclick=()=>setMode('daily');$('mRand').onclick=()=>setMode('rand');
+$('newRand').onclick=()=>{if(busy||!game)return;revealId=game.guesses.includes(game.answer)?null:game.answer;newRandom(game.answer);render();$('q').focus()};
+document.addEventListener('click',e=>{if(!e.target.closest('[data-again]'))return;if(!$('dlg').hidden)closeDlg();revealId=null;newRandom(game?.answer);render();$('q').focus()});
+function openRandWin(){const t=T[lang];const a=byId[game.answer];
+  openDlg(`<h3 id="dlgTitle">${esc(t.randT)}</h3><div class="hero">${avatar(a)}<b>${esc(t.won)} ${esc(nm(a))}</b><span>${esc(pn(a.party))} · ${esc(t.in(game.guesses.length))}</span></div><div class="row2" style="justify-content:center"><button class="btn ok" type="button" data-again>${esc(t.again)}</button><button class="btn" type="button" data-share>${esc(t.share)}</button></div>`,false,null,true)}
+
+/* ---------- dialogs ---------- */
+let dlgClose=null;
+function openDlg(html,wide,onClose,pop){$('dlgBody').innerHTML=html;const b=$('box');b.classList.toggle('wide',!!wide);b.classList.remove('pop');if(pop){void b.offsetWidth;b.classList.add('pop')}$('dlg').hidden=false;dlgClose=onClose||null;$('dlgX').focus()}
+function closeDlg(){$('dlg').hidden=true;dlgClose?.();dlgClose=null}
+$('dlgX').onclick=closeDlg;$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').hidden)closeDlg()});
+$('helpBtn').onclick=()=>{const t=T[lang];openDlg(`<h3 id="dlgTitle">${esc(t.helpT)}</h3>${t.helpB}`)};
+$('statsBtn').onclick=()=>openStats(false);
+$('langBtn').onclick=()=>{lang=lang==='he'?'en':'he';LS.set('kd:lang',lang);render();showOpts();if(!$('dlg').hidden){if(adminOpen)renderAdmin();else closeDlg()}};
+
+/* ---------- admin ---------- */
+let adminOpen=false,adminTab='upd',editing=null,filt='',onlyChk=false,busyMsg='',lastMsg='';
+$('adminBtn').onclick=()=>{adminOpen=true;openDlg('',true,()=>{adminOpen=false;editing=null});renderAdmin()};
+function sel(name,vals,cur,labels){return `<select id="f_${name}">${vals.map(v=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(labels(v))}</option>`).join('')}</select>`}
+const changeCount=()=>Object.keys(overrides).length+Object.keys(extraParties).length;
+function saveBar(){const a=T[lang].adm;const n=changeCount();
+  return `<div class="savebar"><b>${esc(n?a.unsaved(n):a.allSaved)}</b>${dirHandle?`<span class="note">${esc(a.connected(dirHandle.name))}</span>`:(window.showDirectoryPicker?`<button class="btn" type="button" id="connBtn">${esc(a.connect)}</button>`:'')}<button class="btn pri" type="button" id="saveFiles"${n?'':' disabled'}>${esc(dirHandle?a.saveFiles:a.download)}</button>${n?`<button class="btn no" type="button" id="discard">${esc(a.discard)}</button>`:''}</div><p class="note">${esc(a.localNote)}</p>`}
+function renderAdmin(){
+  const t=T[lang],a=t.adm;
+  let h=`<h3 id="dlgTitle">${esc(a.t)}</h3>`;
+  if(mode==='local')h+=saveBar();
+  h+=`<div class="tabs" role="tablist"><button role="tab" type="button" data-tab="upd" aria-selected="${adminTab==='upd'}">${esc(a.upd)}${pending.length?` (${pending.length})`:''}</button><button role="tab" type="button" data-tab="ppl" aria-selected="${adminTab==='ppl'}">${esc(a.ppl)}</button></div>`;
+  if(mode==='claude'&&!db)h+=`<p class="note">${esc(a.noDb)}</p>`;
+  if(adminTab==='upd'){
+    if(mode==='local'){
+      h+=`<h4>${esc(a.kT)}</h4><p class="note">${esc(a.kB)}</p><div class="row2"><button class="btn pri" type="button" id="kBtn"${busyMsg?' disabled':''}>${esc(a.k)}</button><span class="note">${esc(a.last(meta.lastChecked))}</span></div>`;
+    }else{
+      h+=`<h4>${esc(a.webT)}</h4><p class="note">${esc(a.webB)}</p>`;
+      h+=sample?`<div class="row2"><button class="btn pri" type="button" id="webBtn"${busyMsg?' disabled':''}>${esc(a.web)}</button><span class="note">${esc(a.last(meta.lastChecked))}</span></div>`:`<p class="note">${esc(a.noSample)}</p>`;
+      h+=`<h4>${esc(a.pasteT)}</h4><p class="note">${esc(a.pasteB)}</p><textarea id="pasteBox" dir="auto"></textarea><div class="row2" style="margin-top:6px"><button class="btn" type="button" id="pasteBtn"${!sample||busyMsg?' disabled':''}>${esc(a.paste)}</button></div>`;
+    }
+    h+=`<p class="note" role="status">${esc(busyMsg||lastMsg)}</p><h4>${esc(a.pend)}</h4>`;
+    if(!pending.length)h+=`<p class="note">${esc(a.noPend)}</p>`;
+    else{h+=`<button class="btn ok" type="button" id="okAll">${esc(a.okAll)}</button>`;h+=pending.map(p=>chgCard(p)).join('')}
+  }else{
+    h+=`<div class="row2"><input id="filt" type="search" placeholder="${esc(a.filter)}" value="${esc(filt)}" style="flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)"><label class="row2"><input type="checkbox" id="onlyChk"${onlyChk?' checked':''}> ${esc(a.onlyChk)}</label><button class="btn pri" type="button" id="addBtn">${esc(a.add)}</button></div>`;
+    if(lastMsg)h+=`<p class="note" role="status">${esc(lastMsg)}</p>`;
+    if(editing==='new')h+=form({id:'new',he:'',en:'',party:Object.keys(parties)[0],g:'m',eth:'jewish',rel:'secular',pos:'mk',dob:'',since:jDate().slice(0,4)});
+    const all=[...people,...Object.entries(overrides).filter(([id,o])=>o.removed).map(([id,o])=>({...clean(base.people.find(p=>String(p.id)===id)||{}),...clean(o),id,removed:true}))];
+    const q=norm(filt);
+    const list=all.filter(p=>(!q||norm(p.he).includes(q)||norm(p.en).includes(q))&&(!onlyChk||(p.check&&p.check.length)||!complete(p)))
+      .sort((x,y)=>((y.check?.length||!complete(y)?1:0)-(x.check?.length||!complete(x)?1:0))||nm(x).localeCompare(nm(y),lang));
+    h+=`<div class="ppl">${list.map(p=>editing===p.id?form(p):`<button class="pr" type="button" data-ed="${esc(p.id)}">${avatar(p)}<span class="nm">${esc(nm(p))}<span>${esc(pn(p.party))} · ${esc(t.posPlain[p.pos]||'')}</span></span>${p.check?.length||!complete(p)?`<span class="flag">${esc(a.toCheck)}</span>`:''}${p.removed?`<span class="flag" style="background:var(--r)">${esc(a.removed)}</span>`:''}</button>`).join('')}</div>`;
+  }
+  $('dlgBody').innerHTML=h;bindAdmin();
+}
+function chgCard(p){
+  const t=T[lang],a=t.adm;const per=p.id!=null?byId[String(p.id)]:null;
+  const fl=k=>a.f[k]||k;
+  const val=(k,v)=>{if(v&&typeof v==='object')return `${a.newParty}: ${lang==='he'?v.he:v.en}`;if(k==='party')return pn(v);if(ENUM[k]){const m={g:t.g,eth:t.eth,rel:t.rel,pos:t.posPlain}[k];return m[v]||v}return v};
+  let what='';
+  if(p.type==='update')what=`${a.ty.update}: ${per?nm(per):p.id} · ${fl(p.field)}: ${per?val(p.field,per[p.field]):'?'} → ${val(p.field,p.value)}`;
+  else if(p.type==='add'){const q=p.person||{};const pty=q.party&&typeof q.party==='object'?val('party',q.party):pn(q.party);what=`${a.ty.add}: ${lang==='he'?q.he:q.en||q.he} · ${pty} · ${t.posPlain[q.pos]||''}`}
+  else what=`${a.ty.remove}: ${per?nm(per):p.id}`;
+  const src=typeof p.source==='string'&&/^https:\/\//.test(p.source)?`<a href="${esc(p.source)}">${esc(p.source)}</a>`:esc(p.source||'');
+  return `<div class="chg"><div class="what">${esc(what)}</div>${p.reason?`<div class="note">${esc(p.reason)}</div>`:''}${src?`<div class="note">${src}</div>`:''}<div class="acts"><button class="btn ok" type="button" data-ok="${esc(p._id)}">${esc(a.ok)}</button><button class="btn no" type="button" data-no="${esc(p._id)}">${esc(a.no)}</button></div></div>`;
+}
+function form(p){
+  const t=T[lang],a=t.adm,chk=new Set(p.check||[]);
+  const f=(k,inner)=>`<div class="fld${chk.has(k)?' chk':''}"><label for="f_${k}">${esc(a.f[k])}${chk.has(k)?' · '+esc(a.toCheck):''}</label>${inner}</div>`;
+  const pids=Object.keys(parties);const opt=(k,v)=>ENUM[k].includes(v)?v:ENUM[k][0];
+  const canPhoto=mode==='local'||assets;
+  return `<div class="form" data-form="${esc(p.id)}">
+   ${f('he',`<input id="f_he" dir="rtl" value="${esc(p.he)}">`)}${f('en',`<input id="f_en" dir="ltr" value="${esc(p.en)}">`)}
+   ${f('party',sel('party',pids,p.party,pn))}${f('pos',sel('pos',ENUM.pos,opt('pos',p.pos),v=>t.posPlain[v]))}
+   ${f('g',sel('g',ENUM.g,opt('g',p.g),v=>t.g[v]))}${f('eth',sel('eth',ENUM.eth,opt('eth',p.eth),v=>t.eth[v]))}${f('rel',sel('rel',ENUM.rel,opt('rel',p.rel),v=>t.rel[v]))}
+   ${f('dob',`<input id="f_dob" type="date" value="${esc(p.dob)}">`)}${f('since',`<input id="f_since" type="number" min="1949" max="2100" value="${esc(p.since)}">`)}
+   <div class="fld"><label>${esc(a.photo)}</label><div class="row2">${avatar(p)}${canPhoto?`<label class="btn" style="display:inline-flex;align-items:center">${esc(a.upload)}<input type="file" id="f_photo" accept="image/*" hidden></label>`:''}${p.photo?`<button class="btn no" type="button" id="rmPhoto">${esc(a.rmPhoto)}</button>`:''}</div><p class="note">${esc(mode==='local'?a.photoNoteL:a.photoNote)}</p></div>
+   ${p.id!=='new'?`<label class="row2"><input type="checkbox" id="f_removed"${p.removed?' checked':''}> ${esc(a.remove)}</label>`:''}
+   <div class="row2" style="grid-column:1/-1"><button class="btn pri" type="button" id="saveP">${esc(a.save)}</button><button class="btn" type="button" id="cancelP">${esc(a.cancel)}</button><span class="note" id="saveMsg" role="status"></span></div></div>`;
+}
+function bindAdmin(){
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.tab;editing=null;lastMsg='';renderAdmin()});
+  $('webBtn')&&($('webBtn').onclick=()=>runCheck(true));
+  $('pasteBtn')&&($('pasteBtn').onclick=()=>runCheck(false));
+  $('kBtn')&&($('kBtn').onclick=knessetCheck);
+  $('okAll')&&($('okAll').onclick=async()=>{for(const p of [...pending])await approve(p);renderAdmin()});
+  document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{await approve(pending.find(p=>p._id===b.dataset.ok));renderAdmin()});
+  document.querySelectorAll('[data-no]').forEach(b=>b.onclick=async()=>{await delPending(b.dataset.no);renderAdmin()});
+  $('filt')&&($('filt').oninput=e=>{filt=e.target.value;const pos=e.target.selectionStart;renderAdmin();const f=$('filt');f.focus();f.setSelectionRange(pos,pos)});
+  $('onlyChk')&&($('onlyChk').onchange=e=>{onlyChk=e.target.checked;renderAdmin()});
+  $('addBtn')&&($('addBtn').onclick=()=>{editing='new';lastMsg='';renderAdmin()});
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{editing=b.dataset.ed;lastMsg='';renderAdmin();document.querySelector('[data-form]')?.scrollIntoView({block:'nearest'})});
+  $('cancelP')&&($('cancelP').onclick=()=>{editing=null;renderAdmin()});
+  $('saveP')&&($('saveP').onclick=savePerson);
+  $('rmPhoto')&&($('rmPhoto').onclick=()=>writeOverride(editing,{photo:null}).then(renderAdmin));
+  $('f_photo')&&($('f_photo').onchange=uploadPhoto);
+  $('connBtn')&&($('connBtn').onclick=connectDir);
+  $('saveFiles')&&($('saveFiles').onclick=saveFiles);
+  $('discard')&&($('discard').onclick=()=>{overrides={};extraParties={};persistDraft();rebuild();render();renderAdmin()});
+}
+function alertMsg(e){lastMsg=T[lang].adm.err+(e?.message||e);busyMsg='';if(adminOpen)renderAdmin()}
+
+/* storage: Claude's shared database, or this browser + the game folder */
+function persistDraft(){if(mode!=='local')return;const has=changeCount()||pending.length||meta.lastChecked;if(has)LS.set('kd:draft',{overrides,extraParties,pending,meta,baseAsOf:base.asOf});else LS.del('kd:draft')}
+async function writeOverride(id,data){
+  const cur={...(overrides[id]||{})};
+  for(const [k,v] of Object.entries(data)){if(v===null)delete cur[k];else cur[k]=v}
+  if(mode==='local'){overrides[id]=cur;persistDraft();rebuild();render();return}
+  if(!db)throw new Error(T[lang].adm.noDb);
+  await db.doc('overrides/'+id).set(cur);
+}
+async function addPending(c){if(mode==='local'){pending.push({...c,_id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)});persistDraft();return}await db.collection('pending').add(c)}
+async function delPending(id){if(mode==='local'){pending=pending.filter(p=>p._id!==id);persistDraft();applyLang();return}await db.doc('pending/'+id).delete().catch(e=>alertMsg(e))}
+async function addParty(id,v){const x={he:v.he,en:v.en,color:'#5b6475'};extraParties[id]=x;if(mode==='local'){persistDraft();return}await db.doc('parties/'+id).set(x)}
+async function setMeta(m){meta={...meta,...m};if(mode==='local'){persistDraft();return}await db.doc('meta/status').set(meta)}
+
+async function savePerson(){
+  const msg=$('saveMsg');const v=k=>$('f_'+k)?.value?.trim();
+  const d={he:v('he'),en:v('en'),party:v('party'),pos:v('pos'),g:v('g'),eth:v('eth'),rel:v('rel'),dob:v('dob')||'',since:Number(v('since'))||''};
+  if(!d.he){msg.textContent='?';return}
+  try{
+    if(editing==='new'){const id='n'+Date.now().toString(36);await writeOverride(id,{...d,added:true,check:[]})}
+    else{const b=clean(base.people.find(p=>String(p.id)===editing)||{});const ch={};for(const k of FIELDS){if(String(d[k]??'')!==String(b[k]??'')||overrides[editing]?.[k]!==undefined)ch[k]=d[k]}
+      ch.check=[];ch.removed=$('f_removed')?.checked||null;await writeOverride(editing,ch)}
+    editing=null;lastMsg=T[lang].adm.saved;renderAdmin();
+  }catch(e){msg.textContent=e?.message||String(e)}
+}
+async function shrink(file){const img=await createImageBitmap(file);const s=Math.min(1,480/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+async function uploadPhoto(e){
+  const file=e.target.files?.[0];if(!file)return;const msg=$('saveMsg');const a=T[lang].adm;
+  if(editing==='new'){msg.textContent=a.saveFirst;return}
+  msg.textContent='…';const id=editing;
+  try{
+    const blob=await shrink(file);
+    if(mode==='local'){
+      const name=String(id).replace(/[^\w\-]/g,'')+'.jpg';
+      if(dirHandle){const ph=await dirHandle.getDirectoryHandle('photos',{create:true});await writeFile(ph,name,blob);await writeOverride(id,{photo:'photos/'+name});lastMsg=a.saved}
+      else{downloadBlob(blob,name);await writeOverride(id,{photo:'photos/'+name});lastMsg=a.photoDl(name)}
+      renderAdmin();return;
+    }
+    const up=await assets.upload(blob);await writeOverride(id,{photo:up.id});msg.textContent=a.saved;
+  }catch(err){msg.textContent=err?.message||String(err)}
+}
+
+/* local files */
+async function writeFile(dir,name,data){const fh=await dir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(data);await w.close()}
+function downloadBlob(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function connectDir(){
+  try{const d=await showDirectoryPicker({id:'knessetdle',mode:'readwrite'});
+    try{await d.getFileHandle('index.html')}catch{lastMsg=T[lang].adm.wrongDir;renderAdmin();return}
+    dirHandle=d;lastMsg='';renderAdmin();
+  }catch(e){if(e?.name!=='AbortError')alertMsg(e)}
+}
+function bakeData(){
+  const out=people.map(p=>{const r={id:/^\d+$/.test(p.id)?Number(p.id):p.id};for(const k of FIELDS){let v=p[k];if(k==='party'&&/^\d+$/.test(String(v)))v=Number(v);r[k]=v??''}if(p.photo)r.photo=p.photo;if(p.check?.length)r.check=p.check;return r});
+  return {...base,asOf:jDate(),parties:{...base.parties,...extraParties},people:out};
+}
+function dataText(d){const {people:ps,...head}=d;return JSON.stringify(head).slice(0,-1)+',"people":[\n'+ps.map(p=>JSON.stringify(p)).join(',\n')+'\n]}\n'}
+async function saveFiles(){
+  const a=T[lang].adm;const d=bakeData();const txt=dataText(d);
+  const js='// Generated from people.json. Edit people.json (or use the Manage panel), not this file.\nwindow.KD_DATA = '+txt.trimEnd().replace(/</g,'\\u003c')+';\n';
+  try{
+    if(dirHandle){await writeFile(dirHandle,'people.json',new Blob([txt],{type:'application/json'}));await writeFile(dirHandle,'data.js',new Blob([js],{type:'text/javascript'}));lastMsg=a.filesSaved}
+    else{downloadBlob(new Blob([js],{type:'text/javascript'}),'data.js');setTimeout(()=>downloadBlob(new Blob([txt],{type:'application/json'}),'people.json'),600);lastMsg=a.filesDl}
+    base=d;overrides={};extraParties={};persistDraft();rebuild();render();renderAdmin();
+  }catch(e){alertMsg(e)}
+}
+
+/* checks */
+function rosterText(){return people.map(p=>`${p.id}|${p.en}|${p.he}|${parties[p.party]?.en||p.party}|${p.pos}|${p.g}`).join('\n')}
+function buildPrompt(web,pasted){
+  const partyList=Object.values(parties).map(x=>`${x.en} (${x.he})`).join(', ');
+  return `You maintain the data for a daily guessing game about the members of Israel's 26th Knesset and the ministers of Israel's 38th government (sworn in 10 December 2026, Prime Minister Gadi Eisenkot).
+Today is ${jDate()}. The data was last confirmed on ${meta.lastChecked||base.asOf}.
+${web?'Search the web for changes since that date: MKs who resigned or entered the Knesset (replacements, Norwegian Law), faction splits or party switches, ministers appointed, moved or leaving, and errors in the data below.':'Below is text the editor copied from a page of the Knesset website. Compare it with the roster and list every difference: people missing from the roster, people in the roster missing from the page (only if the page is a full list of that group), and party or position differences.'}
+Rules for fields:
+- party: the Knesset faction, given as its English name from this list: ${partyList}. For a faction not on the list, give {"he":"...","en":"..."}.
+- pos: "mk" (MK only; deputy ministers count as mk), "min" (minister who is not an MK), "both" (MK and minister).
+- he, en: full name. g: "m" or "f". dob: "YYYY-MM-DD". since: year first entered the Knesset, or first joined the government if never an MK.
+- eth: "jewish", "arab" or "druze". rel: Jews "haredi" (Shas, UTJ), "religious" (wears a kippah, or publicly observant woman) or "secular"; Arabs "muslim" or "christian"; Druze "druze".
+Roster (id|English|Hebrew|party|pos|gender):
+${rosterText()}
+${pasted?`\nPasted page text:\n"""\n${pasted.slice(0,40000)}\n"""\n`:''}
+Return only JSON of this shape, with only changes you are sure of${web?' and a source URL for each':''}:
+{"changes":[{"type":"update","id":"<roster id>","field":"party","value":"Likud","reason":"short reason","source":"${web?'https://...':'Knesset page'}"},{"type":"add","person":{"he":"","en":"","party":"","pos":"mk","g":"m","dob":"","since":2026,"eth":"jewish","rel":"secular"},"reason":"","source":""},{"type":"remove","id":"<roster id>","reason":"","source":""}]}
+If nothing changed, return {"changes":[]}.`;
+}
+function partyRef(v){if(v&&typeof v==='object'&&(v.he||v.en))return {...(v.id?{id:String(v.id)}:{}),he:String(v.he||v.en).slice(0,60),en:String(v.en||v.he).slice(0,60)};const s=norm(v);const hit=Object.entries(parties).find(([id,x])=>norm(x.en)===s||norm(x.he)===s||id===String(v));return hit?hit[0]:(s?{he:String(v).slice(0,60),en:String(v).slice(0,60)}:null)}
+function validVal(k,v){if(k==='party')return partyRef(v);if(ENUM[k])return ENUM[k].includes(v)?v:undefined;if(k==='dob')return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:undefined;if(k==='since'){const n=Number(v);return n>=1949&&n<=2100?n:undefined}if(k==='he'||k==='en')return typeof v==='string'&&v.trim()?v.trim().slice(0,80):undefined;return undefined}
+function validate(list){
+  const out=[];if(!Array.isArray(list))return out;
+  for(const c of list.slice(0,80)){
+    const b={reason:String(c.reason||'').slice(0,300),source:String(c.source||'').slice(0,300),created:Date.now()};
+    if(c.type==='update'&&byId[String(c.id)]&&FIELDS.includes(c.field)){const v=validVal(c.field,c.value);if(v!==undefined&&v!==null&&JSON.stringify(v)!==JSON.stringify(byId[String(c.id)][c.field]))out.push({...b,type:'update',id:String(c.id),field:c.field,value:v})}
+    else if(c.type==='remove'&&byId[String(c.id)])out.push({...b,type:'remove',id:String(c.id)});
+    else if(c.type==='add'&&c.person){const p={};for(const k of FIELDS){const v=validVal(k,c.person[k]);if(v!==undefined&&v!==null)p[k]=v}if(/^\d+$/.test(String(c.person.id||''))&&!byId[String(c.person.id)])p.id=String(c.person.id);if(p.he||p.en)out.push({...b,type:'add',person:p})}
+  }
+  return out;
+}
+const sameChange=(x,y)=>x.type===y.type&&String(x.id??x.person?.id??x.person?.he)===String(y.id??y.person?.id??y.person?.he)&&x.field===y.field&&JSON.stringify(x.value)===JSON.stringify(y.value);
+async function queue(ch){let n=0;for(const c of ch){if(pending.some(p=>sameChange(p,c)))continue;await addPending(c);n++}return n}
+async function runCheck(web){
+  const a=T[lang].adm;const pasted=web?'':($('pasteBox')?.value||'').trim();if(!web&&!pasted)return;
+  busyMsg=a.busy;lastMsg='';renderAdmin();
+  try{
+    const res=await sample.json(buildPrompt(web,pasted),web?{webSearch:true,modelTier:'complex'}:{modelTier:'complex'});
+    const n=await queue(validate(res?.changes));
+    if(web)await setMeta({lastChecked:jDate()});
+    busyMsg='';lastMsg=a.found(n);renderAdmin();
+  }catch(e){if(e?.code==='not_granted'){sample=null;busyMsg='';renderAdmin()}else alertMsg(e)}
+}
+/* reads the Knesset's own MK list (the same data as its "current MKs" pages) and lists the differences */
+async function knessetCheck(){
+  const a=T[lang].adm;busyMsg=a.busy;lastMsg='';renderAdmin();
+  let he,en;
+  try{[he,en]=await Promise.all(['he','en'].map(l=>fetch(KNESSET_API+l).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})))}
+  catch{busyMsg='';lastMsg=a.kFail;renderAdmin();return}
+  if(!(he?.mks?.length>=100)){busyMsg='';lastMsg=a.kFail;renderAdmin();return}
+  const src='Knesset website',why='';const year=jDate().slice(0,4);const ch=[];
+  const enMk=Object.fromEntries((en.mks||[]).map(m=>[String(m.MkId),m])),enGov=Object.fromEntries((en.governmentPositions||[]).map(g=>[String(g.MkId),g]));
+  const MIN=new Set([1,4,5,7]);const ministers=new Set(he.governmentPositions.filter(g=>MIN.has(g.RoleType)).map(g=>String(g.MkId)));
+  const nameOf=(...x)=>x.filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  const partyVal=(fid,heN,enN)=>{fid=String(fid);return parties[fid]?fid:{id:fid,he:heN||enN,en:enN||heN}};
+  const seen=new Set();
+  for(const m of he.mks){const id=String(m.MkId);seen.add(id);const e=enMk[id]||{};const party=partyVal(m.FactionId,m.FactionName,e.FactionName);const pos=ministers.has(id)?'both':'mk';const p=byId[id];
+    if(!p){if(overrides[id]?.removed){ch.push({type:'update',id,field:'pos',value:pos,reason:why,source:src});continue}
+      ch.push({type:'add',person:{id,he:nameOf(m.Firstname,m.Lastname),en:nameOf(e.Firstname,e.Lastname),party,pos,g:m.GenderId===2?'f':'m',since:year},source:src});continue}
+    if(String(p.party)!==String(typeof party==='object'?party.id:party))ch.push({type:'update',id,field:'party',value:party,source:src});
+    if(p.pos!==pos)ch.push({type:'update',id,field:'pos',value:pos,source:src})}
+  const repl=Object.fromEntries((he.replacements||[]).map(r=>[norm(r.MkOut),r]));
+  for(const g of he.governmentPositions){const id=String(g.MkId);if(g.IsMk||!MIN.has(g.RoleType)||seen.has(id))continue;seen.add(id);const p=byId[id];
+    if(!p){const r=repl[norm(g.Fullname)];ch.push({type:'add',person:{id,he:nameOf(g.Fullname),en:nameOf(enGov[id]?.Fullname),party:r?.FactionOutId?partyVal(r.FactionOutId,r.FactionOut,''):'',pos:'min',g:g.Gender===2?'f':'m'},source:src})}
+    else if(p.pos!=='min')ch.push({type:'update',id,field:'pos',value:'min',source:src})}
+  for(const p of people)if(!seen.has(String(p.id))&&/^\d+$/.test(p.id))ch.push({type:'remove',id:p.id,source:src});
+  const n=await queue(validate(ch));await setMeta({lastChecked:jDate()});
+  busyMsg='';lastMsg=a.found(n);renderAdmin();
+}
+async function approve(p){
+  if(!p)return;
+  try{
+    const resolveParty=async v=>{if(v&&typeof v==='object'){const id=v.id&&/^\d+$/.test(v.id)?v.id:'x'+norm(v.en||v.he).replace(/[^a-z0-9\u05d0-\u05ea]+/g,'-').slice(0,40);if(!parties[id])await addParty(id,v);return id}return v};
+    if(p.type==='update'){let v=p.value;if(p.field==='party')v=await resolveParty(v);await writeOverride(p.id,{[p.field]:v,...(overrides[p.id]?.removed&&p.field==='pos'?{removed:null}:{})})}
+    else if(p.type==='remove')await writeOverride(p.id,{removed:true});
+    else if(p.type==='add'){const q={...p.person};if(q.party)q.party=await resolveParty(q.party);const id=q.id&&!byId[q.id]?q.id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);delete q.id;const miss=FIELDS.filter(k=>q[k]===undefined||q[k]==='');await writeOverride(id,{...q,added:true,check:miss})}
+    await delPending(p._id);
+  }catch(e){alertMsg(e)}
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  applyLang();
+  try{base=window.KD_DATA||await (await fetch('people.json')).json()}catch{ $('status').textContent=T[lang].noData;return}
+  rebuild();applyLang();
+  let go=false;const begin=()=>{if(go)return;go=true;rebuild();$('status').textContent='';startDay()};
+  if(!IN_CLAUDE){
+    if(LOCAL_OK){mode='local';const d=LS.get('kd:draft',null);if(d){overrides=d.overrides||{};extraParties=d.extraParties||{};pending=d.pending||[];meta=d.meta||{}}$('adminBtn').hidden=false}
+    begin();return;
+  }
+  const timer=setTimeout(begin,5000);
+  db=await window.claude.use('db').catch(()=>null);
+  if(!db){clearTimeout(timer);begin()}
+  else{
+    let gotO=false,gotP=false;const ready=()=>{if(gotO&&gotP){clearTimeout(timer);begin()}};
+    db.collection('overrides').onSnapshot(s=>{overrides=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache){gotO=true;ready()}if(go){rebuild();if(!busy)render();if(adminOpen&&!editing)renderAdmin()}},()=>{gotO=true;ready()});
+    db.collection('parties').onSnapshot(s=>{extraParties=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache){gotP=true;ready()}if(go){rebuild();if(!busy)render()}},()=>{gotP=true;ready()});
+  }
+  user=await window.claude.use('user').catch(()=>null);
+  const isEditor=!!(user&&await user.canEdit?.().catch(()=>false));
+  if(isEditor){
+    mode='claude';$('adminBtn').hidden=false;
+    assets=await window.claude.use('assets').catch(()=>null);
+    sample=await window.claude.use('sample').catch(()=>null);
+    if(db){
+      db.collection('pending').onSnapshot(s=>{pending=s.docs.map(d=>({...d.data(),_id:d.id})).sort((a,b)=>(a.created||0)-(b.created||0));if(adminOpen&&!editing)renderAdmin();applyLang()},()=>{});
+      db.doc('meta/status').onSnapshot(s=>{meta=s.exists?{...s.data()}:{};if(adminOpen&&adminTab==='upd'&&!busyMsg)renderAdmin()},()=>{});
+    }
+  }
+}
+hot?.snapshot?.(()=>({q:$('q').value}));
+const restore=d=>{if(d?.q)setTimeout(()=>{$('q').value=d.q},0)};
+hot?.ready?hot.ready(restore):restore(hot?.data);
+boot();
+}
+</script>
+</body>
+</html>
