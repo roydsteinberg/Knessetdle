@@ -1,5 +1,5 @@
 // Generated from people.json. Edit people.json (or use the Manage panel), not this file.
-window.KD_DATA = {"asOf":"2026-12-18","source":"Knesset website (MK lobby + open data), 18 Dec 2026","parties":{"1111":{"he":"ביחד","en":"Be'Yahad","color":"#2b3a8f"},"1112":{"he":"הדמוקרטים","en":"The Democrats","color":"#d6262f"},"1113":{"he":"הליכוד","en":"Likud","color":"#1f56c4"},"1114":{"he":"הציונות הדתית","en":"Religious Zionism","color":"#a35a12"},"1115":{"he":"הרשימה המשותפת","en":"Joint List","color":"#2f8f3a"},"1116":{"he":"ש\"ס","en":"Shas","color":"#14284b"},"1117":{"he":"יהדות התורה","en":"United Torah Judaism","color":"#3a3f4b"},"1118":{"he":"ישר!","en":"Yashar!","color":"#0b8f86"},"1119":{"he":"ישראל ביתנו","en":"Yisrael Beytenu","color":"#1b8fd1"},"1121":{"he":"עוצמה יהודית","en":"Otzma Yehudit","color":"#e0671b"},"1123":{"he":"רע\"מ","en":"Ra'am","color":"#1d6b3c"},"1124":{"he":"זהות","en":"Zehut","color":"#7a3fb8"}},"people":[
+window.KD_DATA = {"asOf":"2027-01-01","source":"Knesset website (MK lobby + open data), 18 Dec 2026","parties":{"1111":{"he":"ביחד","en":"Be'Yahad","color":"#2b3a8f"},"1112":{"he":"הדמוקרטים","en":"The Democrats","color":"#d6262f"},"1113":{"he":"הליכוד","en":"Likud","color":"#1f56c4"},"1114":{"he":"הציונות הדתית","en":"Religious Zionism","color":"#a35a12"},"1115":{"he":"הרשימה המשותפת","en":"Joint List","color":"#2f8f3a"},"1116":{"he":"ש\"ס","en":"Shas","color":"#14284b"},"1117":{"he":"יהדות התורה","en":"United Torah Judaism","color":"#3a3f4b"},"1118":{"he":"ישר!","en":"Yashar!","color":"#0b8f86"},"1119":{"he":"ישראל ביתנו","en":"Yisrael Beytenu","color":"#1b8fd1"},"1121":{"he":"עוצמה יהודית","en":"Otzma Yehudit","color":"#e0671b"},"1123":{"he":"רע\"מ","en":"Ra'am","color":"#1d6b3c"},"1124":{"he":"זהות","en":"Zehut","color":"#7a3fb8"}},"people":[
 {"id":1136,"he":"כמיל אבו רוקן","en":"Camil Abu Roken","party":1118,"g":"m","eth":"druze","rel":"druze","pos":"mk","dob":"1958-09-13","since":2026,"photo":"photos/1136.jpg"},
 {"id":953,"he":"אמיר אוחנה","en":"Amir Ohana","party":1113,"g":"m","eth":"jewish","rel":"secular","pos":"mk","dob":"1976-03-15","since":2015,"photo":"photos/953.jpg"},
 {"id":1138,"he":"טל אוחנה חכמון","en":"Tal Ohana Hakmon","party":1118,"g":"f","eth":"jewish","rel":"secular","pos":"mk","dob":"1984-03-17","since":2026,"photo":"photos/1138.jpg"},
@@ -33,7 +33,7 @@ window.KD_DATA = {"asOf":"2026-12-18","source":"Knesset website (MK lobby + open
 {"id":1147,"he":"טליק גואילי","en":"Talik Guili","party":1113,"g":"f","eth":"jewish","rel":"secular","pos":"mk","dob":"1970-05-14","since":2026,"photo":"photos/1147.jpg"},
 {"id":1098,"he":"טלי גוטליב","en":"Tally Gotliv","party":1121,"g":"f","eth":"jewish","rel":"secular","pos":"mk","dob":"1975-11-03","since":2022,"photo":"photos/1098.jpg"},
 {"id":33,"he":"אלי גולדשמידט","en":"Elie Goldschmidt","party":1113,"g":"m","eth":"jewish","rel":"secular","pos":"mk","dob":"1953-10-17","since":1992,"photo":"photos/33.jpg"},
-{"id":1027,"he":"יאיר גולן","en":"Yair Golan","party":1112,"g":"m","eth":"jewish","rel":"secular","pos":"both","dob":"1962-05-14","since":2019,"photo":"photos/1027.jpg"},
+{"id":1027,"he":"יאיר גולן","en":"Yair Golan","party":1112,"g":"m","eth":"jewish","rel":"secular","pos":"min","dob":"1962-05-14","since":2019,"photo":"photos/1027.jpg"},
 {"id":1149,"he":"פאתן גטאס","en":"Faten Ghattas","party":1115,"g":"m","eth":"arab","rel":"christian","pos":"mk","dob":"1960-06-02","since":2026,"photo":"photos/1149.jpg"},
 {"id":981,"he":"איתן גינזבורג","en":"Eitan Ginzburg","party":1111,"g":"m","eth":"jewish","rel":"secular","pos":"both","dob":"1977-01-25","since":2019,"photo":"photos/981.jpg"},
 {"id":723,"he":"גילה גמליאל","en":"Gila Gamliel","party":1113,"g":"f","eth":"jewish","rel":"secular","pos":"mk","dob":"1974-02-24","since":2003,"photo":"photos/723.jpg"},
@@ -59,7 +59,7 @@ window.KD_DATA = {"asOf":"2026-12-18","source":"Knesset website (MK lobby + open
 {"id":1161,"he":"ענבר יחזקאלי","en":"Inbar Yehezkeli","party":1118,"g":"f","eth":"jewish","rel":"secular","pos":"mk","dob":"1977-06-26","since":2026,"photo":"photos/1161.jpg"},
 {"id":928,"he":"אלי כהן","en":"Eli Cohen","party":1113,"g":"m","eth":"jewish","rel":"secular","pos":"mk","dob":"1972-10-03","since":2015,"photo":"photos/928.jpg"},
 {"id":1104,"he":"אלמוג כהן","en":"Almog Cohen","party":1113,"g":"m","eth":"jewish","rel":"secular","pos":"mk","dob":"1988-01-12","since":2022,"photo":"photos/1104.jpg"},
-{"id":1162,"he":"יורם כהן","en":"Yoram Cohen","party":1118,"g":"m","eth":"jewish","rel":"religious","pos":"both","dob":"1960-10-15","since":2026,"photo":"photos/1162.jpg"},
+{"id":1162,"he":"יורם כהן","en":"Yoram Cohen","party":1118,"g":"m","eth":"jewish","rel":"religious","pos":"min","dob":"1960-10-15","since":2026,"photo":"photos/1162.jpg"},
 {"id":1006,"he":"מירב כהן","en":"Meirav Cohen","party":1111,"g":"f","eth":"jewish","rel":"secular","pos":"mk","dob":"1983-08-26","since":2019,"photo":"photos/1006.jpg"},
 {"id":1030,"he":"מתן כהנא","en":"Matan Kahana","party":1118,"g":"m","eth":"jewish","rel":"religious","pos":"mk","dob":"1972-07-29","since":2019,"photo":"photos/1030.jpg"},
 {"id":1013,"he":"עופר כסיף","en":"Ofer Cassif","party":1115,"g":"m","eth":"jewish","rel":"secular","pos":"mk","dob":"1964-12-25","since":2019,"photo":"photos/1013.jpg"},
@@ -92,17 +92,16 @@ window.KD_DATA = {"asOf":"2026-12-18","source":"Knesset website (MK lobby + open
 {"id":1170,"he":"בכר עואודה","en":"Bakr Awawda","party":1115,"g":"m","eth":"arab","rel":"muslim","pos":"mk","dob":"1967-06-11","since":2026,"photo":"photos/1170.jpg"},
 {"id":964,"he":"יוסף עטאונה","en":"Yousef Atawna","party":1115,"g":"m","eth":"arab","rel":"muslim","pos":"mk","dob":"1966-10-26","since":2017,"photo":"photos/964.jpg"},
 {"id":992,"he":"חוה אתי עטייה","en":"Etty Atia","party":1113,"g":"f","eth":"jewish","rel":"secular","pos":"mk","dob":"1960-02-12","since":2019,"photo":"photos/992.jpg"},
-{"id":837,"he":"חמד עמאר","en":"Hamad Amar","party":1119,"g":"m","eth":"druze","rel":"druze","pos":"mk","dob":"1964-11-05","since":2009,"photo":"photos/837.jpg"},
 {"id":941,"he":"רועי פולקמן","en":"Roy Folkman","party":1118,"g":"m","eth":"jewish","rel":"secular","pos":"mk","dob":"1975-08-05","since":2015,"photo":"photos/941.jpg"},
 {"id":1172,"he":"דוד פטר","en":"David Peter","party":1113,"g":"m","eth":"jewish","rel":"religious","pos":"mk","dob":"1987-05-07","since":2026,"photo":"photos/1172.jpg"},
 {"id":885,"he":"משה זלמן פייגלין","en":"Moshe Feiglin","party":1124,"g":"m","eth":"jewish","rel":"religious","pos":"mk","dob":"1962-07-31","since":2013,"photo":"photos/885.jpg"},
 {"id":1001,"he":"יצחק פינדרוס","en":"Yitzhak Pindrus","party":1117,"g":"m","eth":"jewish","rel":"haredi","pos":"mk","dob":"1971-07-20","since":2019,"photo":"photos/1001.jpg"},
-{"id":1173,"he":"יאיא (יאיר) פינק","en":"Yaya (Yair) Fink","party":1112,"g":"m","eth":"jewish","rel":"secular","pos":"mk","dob":"1984-06-14","since":2026,"photo":"photos/1173.jpg"},
+{"id":1173,"he":"יאיא (יאיר) פינק","en":"Yaya (Yair) Fink","party":1112,"g":"m","eth":"jewish","rel":"religious","pos":"mk","dob":"1984-06-14","since":2026,"photo":"photos/1173.jpg"},
 {"id":103,"he":"מאיר פרוש","en":"Meir Porush","party":1117,"g":"m","eth":"jewish","rel":"haredi","pos":"mk","dob":"1955-06-11","since":1996,"photo":"photos/103.jpg"},
 {"id":1174,"he":"אליסף פרץ","en":"Elyasaf Peretz","party":1118,"g":"m","eth":"jewish","rel":"secular","pos":"mk","dob":"1986-12-27","since":2026,"photo":"photos/1174.jpg"},
 {"id":978,"he":"אורית פרקש הכהן","en":"Orit Farkash Hacohen","party":1118,"g":"f","eth":"jewish","rel":"secular","pos":"both","dob":"1970-12-29","since":2019,"photo":"photos/978.jpg"},
 {"id":945,"he":"יואב קיש","en":"Yoav Kisch","party":1113,"g":"m","eth":"jewish","rel":"secular","pos":"mk","dob":"1968-12-06","since":2015,"photo":"photos/945.jpg"},
-{"id":1114,"he":"יצחק קרויזר","en":"Yitzhak Kroizer","party":1121,"g":"m","eth":"jewish","rel":"religious","pos":"mk","dob":"1985-09-07","since":2023,"photo":"photos/1114.jpg"},
+{"id":1114,"he":"יצחק קרויזר","en":"Yitzhak Kroizer","party":1121,"g":"m","eth":"jewish","rel":"secular","pos":"mk","dob":"1985-09-07","since":2023,"photo":"photos/1114.jpg"},
 {"id":1011,"he":"שלמה קרעי","en":"Shlomo Karhi","party":1113,"g":"m","eth":"jewish","rel":"religious","pos":"mk","dob":"1982-04-06","since":2019,"photo":"photos/1011.jpg"},
 {"id":831,"he":"מירי רגב","en":"Miri Regev","party":1113,"g":"f","eth":"jewish","rel":"secular","pos":"mk","dob":"1965-05-26","since":2009,"photo":"photos/831.jpg"},
 {"id":1185,"he":"משה רדמן","en":"Moshe Radman","party":1112,"g":"m","eth":"jewish","rel":"secular","pos":"mk","dob":"1984-10-06","since":2026,"photo":"photos/1185.jpg"},
@@ -130,5 +129,8 @@ window.KD_DATA = {"asOf":"2026-12-18","source":"Knesset website (MK lobby + open
 {"id":1137,"he":"לירן אבישר בן חורין","en":"Liran Avisar Ben Horin","party":1111,"g":"f","eth":"jewish","rel":"secular","pos":"min","dob":"1976-08-30","since":2026,"photo":"photos/1137.jpg"},
 {"id":1142,"he":"עדי אלטשולר","en":"Adi Altschuler","party":1118,"g":"f","eth":"jewish","rel":"secular","pos":"min","dob":"1986-11-23","since":2026,"photo":"photos/1142.jpg"},
 {"id":1160,"he":"קרן טרנר","en":"Keren Terner","party":1111,"g":"f","eth":"jewish","rel":"secular","pos":"min","dob":"1979-05-03","since":2026,"photo":"photos/1160.jpg"},
-{"id":1183,"he":"נעם תיבון","en":"Noam Tibon","party":1111,"g":"m","eth":"jewish","rel":"secular","pos":"min","dob":"1962-03-04","since":2026,"photo":"photos/1183.jpg"}
+{"id":1183,"he":"נעם תיבון","en":"Noam Tibon","party":1111,"g":"m","eth":"jewish","rel":"secular","pos":"min","dob":"1962-03-04","since":2026,"photo":"photos/1183.jpg"},
+{"id":1193,"he":"מורן זר קצנשטיין","en":"Moran Zer Katzenstein","party":1112,"g":"f","dob":"","pos":"mk","eth":"","rel":"","check":["dob","since","eth","rel"],"since":2027},
+{"id":1191,"he":"שי פישר","en":"Shai Fisher","party":1118,"g":"f","dob":"","pos":"mk","eth":"","rel":"","check":["dob","since","eth","rel"],"since":2027},
+{"id":1192,"he":"אלוירה קוליחמן","en":"Elvira Kolihman","party":1119,"g":"f","dob":"","pos":"mk","eth":"","rel":"","check":["dob","since","eth","rel"],"since":2027}
 ]};
